@@ -1,0 +1,24 @@
+
+\section{Mục tiêu}
+
+\subsection{Mục tiêu tổng quát}
+
+Nghiên cứu hướng đến cải thiện chất lượng phân cụm của Gaussian Mixture Model (GMM) trong phương pháp VB-CGCD thông qua cơ chế ước lượng ma trận hiệp phương sai thích ứng với lượng dữ liệu hỗ trợ của từng thành phần Gaussian. Từ đó, nghiên cứu đánh giá khả năng cải thiện chất lượng nhãn giả và hiệu quả học liên tục trong bài toán khám phá các lớp lỗi mới của hệ thống kiểm tra ngoại quan.
+
+\subsection{Mục tiêu cụ thể}
+
+\begin{itemize}
+    \item \textbf{Nghiên cứu cơ sở lý thuyết:} Tìm hiểu các phương pháp khám phá lớp mới, học liên tục, mô hình hỗn hợp Gaussian (GMM), thuật toán Expectation--Maximization (EM) và các kỹ thuật co rút ma trận hiệp phương sai (Covariance Shrinkage).
+
+    \item \textbf{Phân tích hạn chế của GMM truyền thống:} Khảo sát ảnh hưởng của Full Covariance và Diagonal Covariance đến chất lượng phân cụm trong điều kiện dữ liệu có số chiều lớn, số lượng mẫu hạn chế và phân bố không đồng đều giữa các giai đoạn học tăng dần.
+
+    \item \textbf{Đề xuất phương pháp SACM-GMM:} Xây dựng cơ chế điều chỉnh ma trận hiệp phương sai dựa trên số mẫu hiệu dụng và số chiều đặc trưng của từng thành phần Gaussian, nhằm cân bằng giữa khả năng khai thác thông tin tương quan và độ ổn định của quá trình ước lượng.
+
+    \item \textbf{Khảo sát ảnh hưởng của các tham số:} Phân tích tác động của tham số shrinkage $\tau$, hệ số thích ứng $\alpha_k$ và điều kiện khởi tạo đến chất lượng phân cụm, đồng thời khảo sát khả năng lựa chọn tham số mà không sử dụng thông tin nhãn thật.
+
+    \item \textbf{Đánh giá chất lượng phân cụm và nhãn giả:} So sánh SACM-GMM với Full-GMM và Diagonal-GMM thông qua các chỉ số Clustering Accuracy (ACC), Normalized Mutual Information (NMI) và Adjusted Rand Index (ARI). Phân tích sự thay đổi về chất lượng nhãn giả do cơ chế covariance thích ứng mang lại.
+
+    \item \textbf{Tích hợp và đánh giá hiệu quả End-to-End:} Tích hợp SACM-GMM vào toàn bộ pipeline VB-CGCD, đánh giá khả năng khám phá lớp mới và duy trì kiến thức cũ thông qua các chỉ số All Accuracy, Old Accuracy, Novel Accuracy và S0 Accuracy tại từng giai đoạn học tăng dần.
+
+    \item \textbf{Đánh giá độ ổn định và khả năng tổng quát hóa:} Khảo sát sự thay đổi của kết quả thực nghiệm qua nhiều giá trị random seed trên bộ dữ liệu GC10-DET. Định hướng mở rộng thực nghiệm trên bộ dữ liệu NEU-DET nhằm kiểm chứng khả năng áp dụng phương pháp đối với các tập dữ liệu lỗi ngoại quan khác nhau.
+\end{itemize}

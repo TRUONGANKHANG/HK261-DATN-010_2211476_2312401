@@ -1,0 +1,1406 @@
+
+\section{Kiến trúc tổng thể của phương pháp}
+
+Hình~\ref{fig:proposed_pipeline} minh họa kiến trúc tổng thể của phương pháp đề xuất, trong đó cơ chế Support-Adaptive Covariance Modeling (SACM) được tích hợp vào thành phần phân cụm Gaussian Mixture Model (GMM) của pipeline VB-CGCD.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/pro_1.png}
+    \caption{Kiến trúc tổng thể của phương pháp VB-CGCD tích hợp SACM-GMM.}
+    \label{fig:proposed_pipeline}
+\end{figure}
+
+Phương pháp đề xuất kế thừa kiến trúc học liên tục của VB-CGCD, bao gồm giai đoạn học các lớp cơ sở (Base Stage) và các giai đoạn học tăng dần (Incremental Stages).
+
+Điểm cải tiến chính của phương pháp nằm ở bước cập nhật ma trận hiệp phương sai của GMM trong quá trình phân cụm và tạo nhãn giả. Các thành phần còn lại của pipeline được kế thừa nhằm tập trung đánh giá ảnh hưởng của cơ chế covariance thích ứng.
+
+\subsection{Giai đoạn học các lớp cơ sở}
+
+Tại Stage 0, mô hình tiếp nhận tập dữ liệu có nhãn thuộc các lớp cơ sở.
+
+Các ảnh lỗi ngoại quan được đưa qua bộ trích xuất đặc trưng DINO-ViT-B/16 đã được tiền huấn luyện:
+\begin{equation}
+    z_i=f_{\theta}(x_i),
+    \qquad z_i\in\mathbb{R}^{768}
+\end{equation}
+
+Trong đó, $x_i$ là ảnh vùng lỗi đầu vào và $f_{\theta}$ là bộ trích xuất đặc trưng với các tham số được giữ cố định.
+
+Các vector đặc trưng sau đó được giảm chiều bằng Principal Component Analysis (PCA) để xây dựng không gian đặc trưng phục vụ bộ phân loại:
+\begin{equation}
+    z_i^{\mathrm{cls}}
+    =
+    P_{\mathrm{cls}}(z_i),
+    \qquad
+    z_i^{\mathrm{cls}}\in\mathbb{R}^{384}
+\end{equation}
+
+Tập dữ liệu có nhãn tại Stage 0 được sử dụng để khởi tạo và huấn luyện bộ phân loại MNGMM của VB-CGCD.
+
+Kết quả của giai đoạn này là mô hình có khả năng nhận diện các lớp cơ sở, đồng thời hình thành các tham số phân phối xác suất phục vụ những giai đoạn học tiếp theo.
+
+\subsection{Giai đoạn học tăng dần}
+
+Tại mỗi giai đoạn $t>0$, mô hình tiếp nhận tập dữ liệu mới có thể chứa đồng thời các mẫu thuộc lớp đã biết và các lớp chưa được học.
+
+Đặc trưng hình ảnh được trích xuất bằng cùng bộ DINO-ViT-B/16 và được xử lý theo hai nhánh.
+
+\begin{itemize}
+    \item \textbf{Nhánh phân cụm:} Đặc trưng được giảm xuống 64 chiều bằng PCA, sau đó đưa vào SACM-GMM để thực hiện phân cụm và tạo các chỉ số cụm.
+
+    \item \textbf{Nhánh phân loại:} Đặc trưng được giảm xuống 384 chiều bằng phép biến đổi PCA của bộ phân loại để phục vụ quá trình cập nhật MNGMM.
+\end{itemize}
+
+Hai không gian đặc trưng được biểu diễn như sau:
+\begin{equation}
+    z_i^{\mathrm{clu}}
+    =
+    P_{\mathrm{clu}}^{t}(z_i),
+    \qquad
+    z_i^{\mathrm{clu}}\in\mathbb{R}^{64}
+\end{equation}
+\begin{equation}
+    z_i^{\mathrm{cls}}
+    =
+    P_{\mathrm{cls}}(z_i),
+    \qquad
+    z_i^{\mathrm{cls}}\in\mathbb{R}^{384}
+\end{equation}
+
+Trong cấu hình thực nghiệm, phép biến đổi PCA phục vụ phân loại được xây dựng tại giai đoạn cơ sở và tái sử dụng trong các giai đoạn tiếp theo. Phép biến đổi PCA phục vụ phân cụm được xây dựng từ dữ liệu huấn luyện tương ứng với từng giai đoạn.
+
+Việc tách riêng hai không gian đặc trưng giúp giảm độ phức tạp của quá trình phân cụm, đồng thời duy trì không gian biểu diễn có số chiều lớn hơn cho bộ phân loại.
+
+\subsection{Thành phần cải tiến SACM-GMM}
+
+Trong GMM truyền thống, cấu trúc ma trận hiệp phương sai thường được xác định trước và áp dụng thống nhất cho tất cả các thành phần Gaussian.
+
+Tuy nhiên, trong môi trường học tăng dần, số lượng mẫu hỗ trợ và cấu trúc phân phối có thể khác nhau đáng kể giữa các cụm.
+
+Để giải quyết vấn đề này, SACM-GMM thực hiện điều chỉnh riêng ma trận hiệp phương sai của từng thành phần Gaussian dựa trên lượng dữ liệu hỗ trợ và số chiều đặc trưng.
+
+Thay vì lựa chọn cố định Full Covariance hoặc Diagonal Covariance, phương pháp xây dựng ma trận hiệp phương sai thông qua tổ hợp có trọng số của hai dạng covariance.
+
+Kết quả phân cụm được sử dụng làm cơ sở xây dựng nhãn giả, sau đó đưa vào quy trình cập nhật bộ phân loại MNGMM.
+
+\subsection{Đầu ra của hệ thống}
+
+Sau mỗi giai đoạn học tăng dần, mô hình thực hiện dự đoán trên tập dữ liệu kiểm tra bao gồm tất cả các lớp đã xuất hiện tính đến thời điểm hiện tại.
+
+Hiệu quả của phương pháp được đánh giá ở ba khía cạnh:
+
+\begin{itemize}
+    \item Chất lượng phân cụm các lớp mới.
+    \item Chất lượng nhãn giả được tạo ra.
+    \item Hiệu quả phân loại end-to-end trên các lớp cũ và các lớp mới.
+\end{itemize}
+
+Thông qua đó, nghiên cứu kiểm chứng liệu việc cải thiện cơ chế ước lượng covariance tại thành phần GMM có mang lại lợi ích cho toàn bộ pipeline VB-CGCD hay không.
+
+
+\section{Động cơ và cơ sở xây dựng SACM-GMM}
+
+\subsection{Hạn chế của Full Covariance}
+
+Full Covariance có khả năng biểu diễn đầy đủ phương sai và hiệp phương sai giữa các chiều đặc trưng của từng thành phần Gaussian.
+
+Tuy nhiên, với dữ liệu có $d$ chiều, số lượng tham số covariance độc lập cần ước lượng cho mỗi thành phần Gaussian là:
+
+\begin{equation}
+    P_{\mathrm{full}}
+    =
+    \frac{d(d+1)}{2}
+\end{equation}
+
+Số lượng tham số tăng nhanh theo số chiều đặc trưng, trong khi lượng dữ liệu hỗ trợ cho từng thành phần Gaussian có thể bị hạn chế.
+
+Trong bài toán khám phá lớp mới tăng dần, vấn đề này trở nên đáng chú ý khi các lớp lỗi mới có số lượng mẫu không đồng đều.
+
+Khi dữ liệu hỗ trợ còn hạn chế, các phần tử ngoài đường chéo của covariance mẫu có thể được ước lượng thiếu ổn định. Điều này có khả năng ảnh hưởng đến hình dạng của thành phần Gaussian và kết quả tính xác suất hậu nghiệm.
+
+\subsection{Hạn chế của Diagonal Covariance}
+
+Diagonal Covariance giảm số lượng tham số cần ước lượng xuống còn:
+
+\begin{equation}
+    P_{\mathrm{diag}}=d
+\end{equation}
+
+Dạng covariance này giúp giảm độ phức tạp và hạn chế việc ước lượng các mối quan hệ hiệp phương sai thiếu tin cậy.
+
+Tuy nhiên, việc đặt toàn bộ các phần tử ngoài đường chéo bằng 0 cũng đồng nghĩa với việc loại bỏ thông tin hiệp phương sai giữa các chiều đặc trưng.
+
+Trong trường hợp dữ liệu có cấu trúc phân phối phức tạp, Diagonal Covariance có thể không biểu diễn đầy đủ hình dạng và hướng phân bố của cụm dữ liệu.
+
+\subsection{Giả thuyết nghiên cứu}
+
+Từ những hạn chế trên, nhóm đặt ra giả thuyết rằng việc lựa chọn một dạng covariance cố định cho tất cả các thành phần Gaussian có thể chưa phù hợp với đặc điểm của từng cụm dữ liệu.
+
+Cụ thể, nhóm xem xét hai trường hợp:
+
+\begin{itemize}
+    \item Đối với thành phần Gaussian có ít dữ liệu hỗ trợ, cần giảm mức độ sử dụng các thông tin hiệp phương sai giữa những chiều đặc trưng.
+
+    \item Đối với thành phần Gaussian có nhiều dữ liệu hỗ trợ, có thể giữ lại tỷ trọng lớn hơn của Full Covariance để khai thác cấu trúc phân phối.
+\end{itemize}
+
+Từ đó, nghiên cứu hướng đến xây dựng một cơ chế chuyển tiếp linh hoạt giữa Full Covariance và Diagonal Covariance, thay vì lựa chọn một trong hai dạng covariance một cách cố định.
+
+Giả thuyết này là cơ sở hình thành phương pháp Support-Adaptive Covariance Modeling for Gaussian Mixture Model (SACM-GMM).
+
+Cần lưu ý rằng lượng dữ liệu hỗ trợ lớn không bảo đảm ma trận hiệp phương sai luôn được ước lượng chính xác. Vì vậy, giả thuyết trên cần được kiểm chứng bằng thực nghiệm thay vì được xem là một kết luận lý thuyết đã được chứng minh.
+
+
+\section{Xây dựng công thức covariance thích ứng}
+
+\subsection{Kế thừa nguyên lý Linear Covariance Shrinkage}
+
+Phương pháp SACM-GMM được xây dựng dựa trên nguyên lý co rút ma trận hiệp phương sai tuyến tính (Linear Covariance Shrinkage), được nghiên cứu trong các công trình của Ledoit và Wolf, Schäfer và Strimmer cùng các phương pháp regularized GMM có liên quan.
+
+Công thức tổng quát của Linear Covariance Shrinkage được biểu diễn:
+
+\begin{equation}
+    \widehat{\Sigma}
+    =
+    (1-\lambda)S+\lambda T
+    \label{eq:sacm_original_shrinkage}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $S$ là ma trận hiệp phương sai mẫu.
+    \item $T$ là ma trận hiệp phương sai mục tiêu.
+    \item $\lambda\in[0,1]$ là cường độ shrinkage về phía ma trận mục tiêu.
+\end{itemize}
+
+Trong phạm vi nghiên cứu, nhóm áp dụng nguyên lý shrinkage riêng cho từng thành phần Gaussian.
+
+Cụ thể, ma trận hiệp phương sai mẫu được thay thế bằng ma trận hiệp phương sai có trọng số responsibility của thành phần Gaussian thứ $k$:
+
+\begin{equation}
+    S\rightarrow S_k
+\end{equation}
+
+Ma trận mục tiêu được lựa chọn là ma trận đường chéo của covariance mẫu:
+
+\begin{equation}
+    T\rightarrow\operatorname{diag}(S_k)
+\end{equation}
+
+Đồng thời, nhóm sử dụng hệ số $\alpha_k$ để biểu diễn trực tiếp trọng số giữ lại Full Covariance:
+
+\begin{equation}
+    \alpha_k=1-\lambda_k
+\end{equation}
+
+Do đó, công thức shrinkage được viết lại thành:
+
+\begin{equation}
+    \Sigma_k
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+\end{equation}
+
+Để cải thiện độ ổn định số học, nhóm bổ sung thành phần regularization $\epsilon I$:
+
+\begin{equation}
+    \Sigma_k
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+    +
+    \epsilon I
+    \label{eq:sacm_initial_form}
+\end{equation}
+
+Trong đó, $\epsilon>0$ là một hằng số regularization và $I$ là ma trận đơn vị.
+
+Từ công thức trên, vấn đề tiếp theo của nghiên cứu là xác định một quy tắc phù hợp để tính hệ số $\alpha_k$ cho từng thành phần Gaussian.
+
+
+\subsection{Xây dựng đại lượng support trên mỗi chiều đặc trưng}
+
+Trong thuật toán EM, mỗi mẫu dữ liệu có một giá trị responsibility tương ứng với từng thành phần Gaussian.
+
+Tổng responsibility của thành phần Gaussian thứ $k$ được xác định:
+
+\begin{equation}
+    N_k
+    =
+    \sum_{i=1}^{N}r_{ik}
+\end{equation}
+
+Đại lượng $N_k$ biểu diễn lượng dữ liệu hỗ trợ cho thành phần Gaussian thứ $k$ theo phép gán mềm.
+
+Tuy nhiên, việc chỉ sử dụng $N_k$ chưa xem xét độ phức tạp của không gian đặc trưng.
+
+Ví dụ, cùng một lượng dữ liệu hỗ trợ có thể tạo ra những điều kiện ước lượng covariance khác nhau khi số chiều đặc trưng lần lượt là 64 và 768.
+
+Vì vậy, nhóm xây dựng đại lượng support trên mỗi chiều đặc trưng:
+
+\begin{equation}
+    s_k
+    =
+    \frac{N_k}{d}
+    \label{eq:sacm_support_per_dimension}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $N_k$ là tổng responsibility của thành phần Gaussian thứ $k$.
+    \item $d$ là số chiều đặc trưng.
+    \item $s_k$ là tỷ lệ support trên mỗi chiều đặc trưng.
+\end{itemize}
+
+Khi $s_k$ nhỏ, lượng dữ liệu hỗ trợ tương đối thấp so với số chiều đặc trưng.
+
+Khi $s_k$ lớn, thành phần Gaussian có nhiều dữ liệu hỗ trợ hơn xét tương đối theo số chiều.
+
+Đại lượng $s_k$ được sử dụng như một tiêu chí thích ứng đơn giản để xây dựng hệ số $\alpha_k$.
+
+Tuy nhiên, đây không phải là đại lượng đo trực tiếp sai số ước lượng covariance và không phản ánh đầy đủ tất cả các đặc điểm thống kê của dữ liệu.
+
+
+\subsection{Các yêu cầu đối với hệ số thích ứng}
+
+Nhóm xây dựng hệ số $\alpha_k$ dựa trên các yêu cầu sau:
+
+\begin{enumerate}
+    \item Hệ số $\alpha_k$ cần nằm trong khoảng $[0,1]$ để bảo đảm covariance được xác định bằng tổ hợp lồi của Full Covariance và Diagonal Covariance.
+
+    \item Với các điều kiện khác không đổi, khi lượng dữ liệu hỗ trợ $N_k$ tăng, hệ số $\alpha_k$ cần tăng để giữ lại tỷ trọng Full Covariance lớn hơn.
+
+    \item Với cùng lượng dữ liệu hỗ trợ, khi số chiều đặc trưng $d$ tăng, hệ số $\alpha_k$ cần giảm để tăng mức shrinkage.
+
+    \item Cần có tham số điều chỉnh mức độ shrinkage nhằm khảo sát các cấu hình covariance khác nhau.
+
+    \item Hàm thích ứng cần có dạng đơn giản, dễ tính toán và dễ diễn giải trong quá trình phân tích thực nghiệm.
+\end{enumerate}
+
+Từ các yêu cầu trên, nhóm xem xét hệ số thích ứng dưới dạng:
+
+\begin{equation}
+    \alpha_k=f(s_k;\tau)
+\end{equation}
+
+Trong đó, $\tau$ là tham số điều chỉnh mức độ shrinkage.
+
+Với $s_k>0$ và $\tau>0$, hàm thích ứng được kỳ vọng thỏa mãn:
+
+\begin{equation}
+    0< f(s_k;\tau)<1
+\end{equation}
+
+\begin{equation}
+    \frac{\partial f}{\partial s_k}>0
+\end{equation}
+
+\begin{equation}
+    \frac{\partial f}{\partial\tau}<0
+\end{equation}
+
+Các điều kiện này biểu diễn mối quan hệ mà nhóm mong muốn giữa hệ số covariance thích ứng, lượng dữ liệu hỗ trợ và mức độ shrinkage.
+
+
+\subsection{Đề xuất các hàm thích ứng}
+
+Dựa trên những yêu cầu đã xác định, nhóm xem xét hai hàm thích ứng ứng viên.
+
+\subsubsection{Hàm phân thức bậc nhất}
+
+Hàm ứng viên thứ nhất được xác định:
+
+\begin{equation}
+    \alpha_k^{(1)}
+    =
+    \frac{s_k}{s_k+\tau}
+    \label{eq:sacm_candidate_1}
+\end{equation}
+
+Hàm này có dạng phân thức bậc nhất và cho phép điều chỉnh hệ số $\alpha_k$ theo tỷ lệ support trên mỗi chiều đặc trưng.
+
+Khi $s_k$ tăng, $\alpha_k^{(1)}$ tăng và tiến gần về 1.
+
+Ngược lại, khi $s_k$ giảm hoặc $\tau$ tăng, $\alpha_k^{(1)}$ giảm và tiến gần hơn về 0.
+
+\subsubsection{Hàm phân thức bậc hai}
+
+Hàm ứng viên thứ hai được xác định:
+
+\begin{equation}
+    \alpha_k^{(2)}
+    =
+    \frac{s_k^2}{s_k^2+\tau^2}
+    \label{eq:sacm_candidate_2}
+\end{equation}
+
+Tương tự hàm ứng viên thứ nhất, hàm phân thức bậc hai cũng thỏa mãn các yêu cầu về miền giá trị và chiều biến thiên với $s_k$ và $\tau$.
+
+Tuy nhiên, hàm phân thức bậc hai tạo ra sự chuyển tiếp mạnh hơn giữa hai trạng thái shrinkage.
+
+Cụ thể:
+
+\begin{equation}
+    s_k<\tau
+    \Rightarrow
+    \alpha_k^{(2)}<\alpha_k^{(1)}
+\end{equation}
+
+\begin{equation}
+    s_k>\tau
+    \Rightarrow
+    \alpha_k^{(2)}>\alpha_k^{(1)}
+\end{equation}
+
+Tại $s_k=\tau$, hai hàm cùng nhận giá trị:
+
+\begin{equation}
+    \alpha_k^{(1)}
+    =
+    \alpha_k^{(2)}
+    =
+    \frac{1}{2}
+\end{equation}
+
+Như vậy, hai hàm ứng viên có chung điểm cân bằng nhưng khác nhau về tốc độ chuyển tiếp giữa Full Covariance và Diagonal Covariance.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/skinrage.png}
+    \caption{Minh họa hai hàm thích ứng}
+    \label{fig:skin}
+\end{figure}
+
+
+\subsection{Lựa chọn hàm thích ứng}
+
+Trong phạm vi nghiên cứu hiện tại, nhóm lựa chọn hàm phân thức bậc nhất:
+
+\begin{equation}
+    \alpha_k
+    =
+    \frac{s_k}{s_k+\tau}
+\end{equation}
+
+Lựa chọn này dựa trên các lý do:
+
+\begin{itemize}
+    \item Công thức có cấu trúc đơn giản và dễ diễn giải.
+
+    \item Hệ số thích ứng thay đổi liên tục theo lượng dữ liệu hỗ trợ.
+
+    \item Quá trình chuyển tiếp giữa Full Covariance và Diagonal Covariance ít cực đoan hơn so với hàm phân thức bậc hai.
+
+    \item Tham số $\tau$ có ý nghĩa trực tiếp trong việc điều chỉnh điểm cân bằng giữa hai dạng covariance.
+\end{itemize}
+
+Thay biểu thức:
+
+\begin{equation}
+    s_k=\frac{N_k}{d}
+\end{equation}
+
+vào công thức của hệ số thích ứng, ta thu được:
+
+\begin{equation}
+    \alpha_k
+    =
+    \frac{\frac{N_k}{d}}
+    {\frac{N_k}{d}+\tau}
+\end{equation}
+
+Nhân cả tử số và mẫu số với $d$, công thức được rút gọn:
+
+\begin{equation}
+    \boxed{
+        \alpha_k
+        =
+        \frac{N_k}{N_k+\tau d}
+    }
+    \label{eq:sacm_alpha_final}
+\end{equation}
+
+Đây là quy tắc thích ứng được sử dụng trong phương pháp SACM-GMM của đồ án.
+
+Cần nhấn mạnh rằng lựa chọn hàm phân thức bậc nhất là một lựa chọn heuristic dựa trên các yêu cầu thiết kế của phương pháp.
+
+Nghiên cứu chưa chứng minh đây là hàm tối ưu đối với sai số ước lượng covariance và chưa thực hiện đầy đủ thực nghiệm đối chứng để kết luận hàm phân thức bậc nhất luôn hiệu quả hơn hàm phân thức bậc hai.
+
+
+\subsection{Công thức SACM-GMM hoàn chỉnh}
+
+Kết hợp hệ số thích ứng tại phương trình~\ref{eq:sacm_alpha_final} với công thức covariance tại phương trình~\ref{eq:sacm_initial_form}, nhóm thu được:
+
+\begin{equation}
+    \boxed{
+        \Sigma_k^{\mathrm{SACM}}
+        =
+        \alpha_k S_k
+        +
+        (1-\alpha_k)\operatorname{diag}(S_k)
+        +
+        \epsilon I
+    }
+    \label{eq:sacm_final}
+\end{equation}
+
+với:
+
+\begin{equation}
+    \boxed{
+        \alpha_k
+        =
+        \frac{N_k}{N_k+\tau d}
+    }
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $k$: Chỉ số của thành phần Gaussian.
+
+    \item $\Sigma_k^{\mathrm{SACM}}$: Ma trận hiệp phương sai sau khi thực hiện covariance adaptation.
+
+    \item $S_k$: Ma trận hiệp phương sai mẫu có trọng số responsibility.
+
+    \item $\operatorname{diag}(S_k)$: Ma trận đường chéo được xây dựng từ $S_k$.
+
+    \item $\alpha_k$: Trọng số giữ lại Full Covariance.
+
+    \item $1-\alpha_k$: Cường độ shrinkage về phía Diagonal Covariance.
+
+    \item $N_k$: Tổng responsibility của thành phần Gaussian thứ $k$.
+
+    \item $d$: Số chiều đặc trưng.
+
+    \item $\tau\geq0$: Tham số điều chỉnh mức độ shrinkage.
+
+    \item $\epsilon>0$: Tham số regularization.
+
+    \item $I$: Ma trận đơn vị.
+\end{itemize}
+
+Khác với phương pháp sử dụng một hệ số shrinkage cố định cho toàn bộ mô hình, SACM-GMM cho phép mỗi thành phần Gaussian có một hệ số $\alpha_k$ riêng, phụ thuộc vào lượng dữ liệu hỗ trợ tương ứng.
+
+
+\subsection{Phân tích tính chất toán học của phương pháp}
+
+\subsubsection{Miền giá trị của hệ số thích ứng}
+
+Xét hệ số:
+
+\begin{equation}
+    \alpha_k
+    =
+    \frac{N_k}{N_k+\tau d}
+\end{equation}
+
+Với $N_k>0$, $d>0$ và $\tau\geq0$, ta có:
+
+\begin{equation}
+    N_k+\tau d\geq N_k>0
+\end{equation}
+
+Do đó:
+
+\begin{equation}
+    0<\alpha_k\leq1
+\end{equation}
+
+Trong trường hợp $\tau>0$, hệ số thỏa mãn:
+
+\begin{equation}
+    0<\alpha_k<1
+\end{equation}
+
+Như vậy, hai trọng số $\alpha_k$ và $1-\alpha_k$ không âm và có tổng bằng 1.
+
+Điều này bảo đảm thành phần covariance trước khi cộng regularization là một tổ hợp lồi giữa Full Covariance và Diagonal Covariance.
+
+
+\subsubsection{Ảnh hưởng của lượng dữ liệu hỗ trợ}
+
+Xét đạo hàm của $\alpha_k$ theo $N_k$, với $d$ và $\tau$ được giữ cố định:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial N_k}
+    =
+    \frac{\tau d}
+    {(N_k+\tau d)^2}
+\end{equation}
+
+Khi $\tau>0$, ta có:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial N_k}>0
+\end{equation}
+
+Điều này cho thấy hệ số $\alpha_k$ tăng theo lượng dữ liệu hỗ trợ.
+
+Các thành phần Gaussian có $N_k$ lớn sẽ giữ lại tỷ trọng Full Covariance lớn hơn.
+
+
+\subsubsection{Ảnh hưởng của số chiều đặc trưng}
+
+Xét đạo hàm theo số chiều đặc trưng, xem $d$ như một biến liên tục dương để phân tích chiều biến thiên của công thức:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial d}
+    =
+    -
+    \frac{N_k\tau}
+    {(N_k+\tau d)^2}
+\end{equation}
+
+Khi $N_k>0$ và $\tau>0$, ta có:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial d}<0
+\end{equation}
+
+Điều này cho thấy với cùng lượng dữ liệu hỗ trợ, việc tăng số chiều đặc trưng sẽ làm giảm hệ số $\alpha_k$.
+
+Do đó, mức shrinkage được tăng lên khi độ phức tạp của không gian đặc trưng tăng.
+
+
+\subsubsection{Ảnh hưởng của tham số shrinkage}
+
+Xét đạo hàm theo $\tau$:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial\tau}
+    =
+    -
+    \frac{N_kd}
+    {(N_k+\tau d)^2}
+\end{equation}
+
+Với $N_k>0$ và $d>0$:
+
+\begin{equation}
+    \frac{\partial\alpha_k}{\partial\tau}<0
+\end{equation}
+
+Như vậy, khi tăng $\tau$, hệ số $\alpha_k$ giảm và ma trận hiệp phương sai được điều chỉnh gần hơn về phía Diagonal Covariance.
+
+Tham số $\tau$ đóng vai trò điều chỉnh mức shrinkage chung của mô hình, trong khi $N_k$ xác định mức thích ứng riêng của từng thành phần Gaussian.
+
+
+\subsubsection{Các trường hợp giới hạn}
+
+Khi $\tau=0$ và $N_k>0$:
+
+\begin{equation}
+    \alpha_k=1
+\end{equation}
+
+Khi đó:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    S_k+\epsilon I
+\end{equation}
+
+Phương pháp trở về dạng Full Covariance có bổ sung diagonal regularization.
+
+Khi $\tau$ tiến đến vô cùng:
+
+\begin{equation}
+    \lim_{\tau\rightarrow\infty}\alpha_k=0
+\end{equation}
+
+Do đó:
+
+\begin{equation}
+    \lim_{\tau\rightarrow\infty}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \operatorname{diag}(S_k)+\epsilon I
+\end{equation}
+
+Với $\tau>0$ và $d$ cố định, khi lượng dữ liệu hỗ trợ tăng:
+
+\begin{equation}
+    \lim_{N_k\rightarrow\infty}\alpha_k=1
+\end{equation}
+
+Trong khi đó, khi lượng dữ liệu hỗ trợ tiến về 0:
+
+\begin{equation}
+    \lim_{N_k\rightarrow0^{+}}\alpha_k=0
+\end{equation}
+
+Các tính chất trên cho thấy công thức đáp ứng các yêu cầu thiết kế ban đầu của nhóm.
+
+Trường hợp thành phần Gaussian có $N_k=0$ cần được xử lý riêng vì các phép cập nhật vector trung bình và covariance không còn được xác định.
+
+
+\subsubsection{Điểm cân bằng giữa Full và Diagonal Covariance}
+
+Xét trường hợp:
+
+\begin{equation}
+    N_k=\tau d,
+    \qquad \tau>0
+\end{equation}
+
+Khi đó:
+
+\begin{equation}
+    \alpha_k
+    =
+    \frac{\tau d}{\tau d+\tau d}
+    =
+    \frac{1}{2}
+\end{equation}
+
+Ma trận covariance được xác định:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \frac{1}{2}S_k
+    +
+    \frac{1}{2}\operatorname{diag}(S_k)
+    +
+    \epsilon I
+\end{equation}
+
+Do đó, $\tau d$ có thể được diễn giải là mức support tại đó Full Covariance và Diagonal Covariance có trọng số bằng nhau.
+
+Nếu $N_k>\tau d$, thành phần Full Covariance có trọng số lớn hơn.
+
+Nếu $N_k<\tau d$, thành phần Diagonal Covariance có trọng số lớn hơn.
+
+Tính chất này giúp tham số $\tau$ có ý nghĩa trực quan trong quá trình thiết kế và phân tích thực nghiệm.
+
+
+\subsubsection{Ảnh hưởng đến các phần tử covariance}
+
+Công thức SACM có thể được viết lại:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \operatorname{diag}(S_k)
+    +
+    \alpha_k
+    \left(
+        S_k-\operatorname{diag}(S_k)
+    \right)
+    +
+    \epsilon I
+\end{equation}
+
+Từ biểu thức trên, đối với các phần tử trên đường chéo:
+
+\begin{equation}
+    \left[
+        \Sigma_k^{\mathrm{SACM}}
+    \right]_{ii}
+    =
+    [S_k]_{ii}+\epsilon
+\end{equation}
+
+Đối với các phần tử ngoài đường chéo:
+
+\begin{equation}
+    \left[
+        \Sigma_k^{\mathrm{SACM}}
+    \right]_{ij}
+    =
+    \alpha_k[S_k]_{ij},
+    \qquad i\neq j
+\end{equation}
+
+Như vậy, hệ số $\alpha_k$ trực tiếp điều chỉnh các phần tử ngoài đường chéo của covariance.
+
+Các giá trị phương sai trên đường chéo được giữ nguyên trước khi cộng thành phần regularization.
+
+Đây là cơ chế chính mà SACM-GMM sử dụng để điều chỉnh mức độ khai thác thông tin hiệp phương sai giữa các chiều đặc trưng.
+
+
+\subsubsection{Tính xác định dương của ma trận covariance}
+
+Ma trận hiệp phương sai mẫu có trọng số $S_k$ là ma trận đối xứng bán xác định dương khi $r_{ik}\geq0$ và $N_k>0$.
+
+Ma trận $\operatorname{diag}(S_k)$ cũng là ma trận bán xác định dương do các phần tử trên đường chéo không âm.
+
+Vì $\alpha_k\in[0,1]$, tổ hợp:
+
+\begin{equation}
+    A_k
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+\end{equation}
+
+là ma trận đối xứng bán xác định dương.
+
+Xét một vector bất kỳ $v\neq0$:
+
+\begin{equation}
+    v^TA_kv\geq0
+\end{equation}
+
+Sau khi cộng thành phần regularization:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    A_k+\epsilon I
+\end{equation}
+
+Ta có:
+
+\begin{equation}
+    v^T\Sigma_k^{\mathrm{SACM}}v
+    =
+    v^TA_kv+\epsilon\|v\|_2^2
+\end{equation}
+
+Vì $\epsilon>0$ và $v\neq0$:
+
+\begin{equation}
+    v^T\Sigma_k^{\mathrm{SACM}}v>0
+\end{equation}
+
+Do đó, ma trận $\Sigma_k^{\mathrm{SACM}}$ là ma trận xác định dương trong điều kiện tính toán chính xác.
+
+Tính chất này hỗ trợ quá trình tính định thức, ma trận nghịch đảo và mật độ xác suất Gaussian.
+
+Tuy nhiên, trong triển khai thực tế, độ ổn định số học còn phụ thuộc vào độ chính xác tính toán, giá trị $\epsilon$ và phương pháp phân rã ma trận được sử dụng.
+
+
+
+\section{Quy trình thuật toán SACM-GMM}
+\label{sec:sacm_algorithm}
+
+Phương pháp SACM-GMM được xây dựng dựa trên quy trình lặp Expectation--Maximization (EM) của Gaussian Mixture Model.
+
+Điểm thay đổi chính nằm ở bước cập nhật ma trận hiệp phương sai. Thay vì sử dụng trực tiếp covariance mẫu, thuật toán áp dụng cơ chế covariance thích ứng cho từng thành phần Gaussian.
+
+\subsection{Đầu vào và đầu ra của thuật toán}
+
+Đầu vào của SACM-GMM bao gồm:
+
+\begin{itemize}
+    \item Tập vector đặc trưng:
+    \[
+        X=\{x_1,x_2,\ldots,x_N\},
+        \qquad x_i\in\mathbb{R}^{d}.
+    \]
+
+    \item Số thành phần Gaussian $K$.
+
+    \item Tham số shrinkage $\tau$.
+
+    \item Tham số regularization $\epsilon$.
+
+    \item Ngưỡng hội tụ $\delta$.
+
+    \item Số vòng lặp tối đa $M_{\max}$.
+\end{itemize}
+
+Đầu ra của thuật toán bao gồm:
+
+\begin{itemize}
+    \item Trọng số hỗn hợp $\pi_k$.
+
+    \item Vector trung bình $\mu_k$.
+
+    \item Ma trận hiệp phương sai thích ứng
+    $\Sigma_k^{\mathrm{SACM}}$.
+
+    \item Hệ số thích ứng $\alpha_k$.
+
+    \item Nhãn cụm dự đoán $\hat{c}_i$.
+\end{itemize}
+
+Trong giao thức thực nghiệm của đồ án, số thành phần Gaussian $K$ được thiết lập theo cấu hình số lớp mới của từng giai đoạn. Nghiên cứu chưa tập trung vào bài toán tự động xác định số lượng lớp mới chưa biết trước.
+
+
+\subsection{Khởi tạo mô hình}
+
+Thuật toán sử dụng K-means để phân chia dữ liệu đầu vào thành $K$ cụm ban đầu.
+
+Kết quả phân cụm được sử dụng để khởi tạo các tham số của GMM, bao gồm trọng số hỗn hợp, vector trung bình và ma trận hiệp phương sai.
+
+Tập tham số ban đầu được biểu diễn:
+
+\begin{equation}
+    \Theta^{(0)}
+    =
+    \left\{
+        \pi_k^{(0)},
+        \mu_k^{(0)},
+        \Sigma_k^{(0)}
+    \right\}_{k=1}^{K}
+\end{equation}
+
+Việc sử dụng K-means nhằm cung cấp vị trí khởi tạo cho các thành phần Gaussian trước khi thực hiện quá trình tối ưu hóa lặp.
+
+Do kết quả K-means có thể phụ thuộc vào điều kiện khởi tạo, nghiên cứu xem xét sự thay đổi của chất lượng phân cụm qua nhiều giá trị random seed.
+
+
+\subsection{Bước Expectation (E-step)}
+
+Tại vòng lặp thứ $m$, responsibility của thành phần Gaussian thứ $k$ đối với mẫu $x_i$ được xác định:
+
+\begin{equation}
+    r_{ik}^{(m)}
+    =
+    \frac{
+        \pi_k^{(m)}
+        \mathcal{N}
+        \left(
+            x_i\mid
+            \mu_k^{(m)},
+            \Sigma_k^{(m)}
+        \right)
+    }{
+        \displaystyle
+        \sum_{j=1}^{K}
+        \pi_j^{(m)}
+        \mathcal{N}
+        \left(
+            x_i\mid
+            \mu_j^{(m)},
+            \Sigma_j^{(m)}
+        \right)
+    }
+\end{equation}
+
+Các giá trị responsibility thỏa mãn:
+
+\begin{equation}
+    \sum_{k=1}^{K}
+    r_{ik}^{(m)}=1
+\end{equation}
+
+Bước E của SACM-GMM giữ nguyên nguyên lý tính xác suất hậu nghiệm của GMM truyền thống.
+
+Tuy nhiên, các xác suất Gaussian được tính từ ma trận covariance thích ứng đã được cập nhật ở vòng lặp trước.
+
+
+\subsection{Bước cập nhật tham số (M-step cải tiến)}
+
+\subsubsection{Tính lượng dữ liệu hỗ trợ}
+
+Từ các giá trị responsibility, thuật toán xác định tổng support của mỗi thành phần Gaussian:
+
+\begin{equation}
+    N_k^{(m)}
+    =
+    \sum_{i=1}^{N}
+    r_{ik}^{(m)}
+\end{equation}
+
+Đại lượng này được sử dụng đồng thời trong quá trình cập nhật tham số GMM và tính toán hệ số covariance thích ứng.
+
+
+\subsubsection{Cập nhật trọng số hỗn hợp}
+
+Trọng số hỗn hợp được cập nhật theo công thức EM tiêu chuẩn:
+
+\begin{equation}
+    \pi_k^{(m+1)}
+    =
+    \frac{N_k^{(m)}}{N}
+\end{equation}
+
+
+\subsubsection{Cập nhật vector trung bình}
+
+Vector trung bình của thành phần Gaussian được xác định:
+
+\begin{equation}
+    \mu_k^{(m+1)}
+    =
+    \frac{1}{N_k^{(m)}}
+    \sum_{i=1}^{N}
+    r_{ik}^{(m)}x_i
+\end{equation}
+
+Các bước cập nhật trên được thực hiện với điều kiện $N_k^{(m)}>0$.
+
+
+\subsubsection{Ước lượng Full Covariance}
+
+Ma trận hiệp phương sai mẫu có trọng số được xác định:
+
+\begin{equation}
+    S_k^{(m+1)}
+    =
+    \frac{1}{N_k^{(m)}}
+    \sum_{i=1}^{N}
+    r_{ik}^{(m)}
+    \left(
+        x_i-\mu_k^{(m+1)}
+    \right)
+    \left(
+        x_i-\mu_k^{(m+1)}
+    \right)^T
+\end{equation}
+
+
+\subsubsection{Xây dựng Diagonal Covariance}
+
+Ma trận hiệp phương sai đường chéo được xây dựng từ covariance mẫu:
+
+\begin{equation}
+    D_k^{(m+1)}
+    =
+    \operatorname{diag}
+    \left(
+        S_k^{(m+1)}
+    \right)
+\end{equation}
+
+
+\subsubsection{Tính hệ số thích ứng}
+
+Dựa trên lượng dữ liệu hỗ trợ tại vòng lặp hiện tại, hệ số thích ứng được xác định:
+
+\begin{equation}
+    \alpha_k^{(m+1)}
+    =
+    \frac{
+        N_k^{(m)}
+    }{
+        N_k^{(m)}+\tau d
+    }
+\end{equation}
+
+Khác với hệ số shrinkage cố định, $\alpha_k$ có thể thay đổi giữa các thành phần Gaussian và giữa các vòng lặp khi responsibility của các mẫu dữ liệu thay đổi.
+
+
+\subsubsection{Cập nhật ma trận covariance thích ứng}
+
+Ma trận hiệp phương sai được cập nhật:
+
+\begin{equation}
+    \boxed{
+    \begin{aligned}
+        \Sigma_k^{(m+1)}
+        ={}&
+        \alpha_k^{(m+1)}
+        S_k^{(m+1)}
+        \\
+        &+
+        \left(
+            1-\alpha_k^{(m+1)}
+        \right)
+        D_k^{(m+1)}
+        +\epsilon I
+    \end{aligned}
+    }
+\end{equation}
+
+Ma trận covariance thu được được sử dụng trong bước E của vòng lặp tiếp theo.
+
+Như vậy, quá trình cập nhật covariance và tính responsibility có mối quan hệ lặp:
+
+\begin{equation}
+    r_{ik}^{(m)}
+    \rightarrow
+    N_k^{(m)}
+    \rightarrow
+    \alpha_k^{(m+1)}
+    \rightarrow
+    \Sigma_k^{(m+1)}
+    \rightarrow
+    r_{ik}^{(m+1)}
+\end{equation}
+
+Đây là cơ chế thích ứng chính của SACM-GMM.
+
+
+\subsection{Điều kiện dừng}
+
+Sau mỗi vòng lặp, hàm log-likelihood được xác định:
+
+\begin{equation}
+    \mathcal{L}^{(m)}
+    =
+    \sum_{i=1}^{N}
+    \log
+    \left(
+        \sum_{k=1}^{K}
+        \pi_k^{(m)}
+        \mathcal{N}
+        \left(
+            x_i\mid
+            \mu_k^{(m)},
+            \Sigma_k^{(m)}
+        \right)
+    \right)
+\end{equation}
+
+Quá trình lặp được kết thúc khi mức thay đổi của log-likelihood thỏa mãn điều kiện:
+
+\begin{equation}
+    \left|
+        \mathcal{L}^{(m)}
+        -
+        \mathcal{L}^{(m-1)}
+    \right|
+    <
+    \delta
+    \left(
+        1+
+        \left|
+            \mathcal{L}^{(m-1)}
+        \right|
+    \right)
+\end{equation}
+
+Hoặc khi số vòng lặp đạt giới hạn:
+
+\begin{equation}
+    m\geq M_{\max}
+\end{equation}
+
+Điều kiện dừng phản ánh mức ổn định của log-likelihood theo tiêu chí được sử dụng.
+
+Do SACM-GMM thay đổi bước cập nhật covariance của EM tiêu chuẩn, nghiên cứu chưa chứng minh rằng log-likelihood luôn không giảm sau mỗi vòng lặp.
+
+Vì vậy, tiêu chí dừng trên không được xem là một chứng minh hội tụ đến nghiệm tối ưu của phương pháp.
+
+
+\subsection{Sinh nhãn cụm}
+
+Sau khi quá trình lặp kết thúc, responsibility được tính lại bằng các tham số Gaussian cuối cùng.
+
+Mỗi mẫu được gán vào thành phần Gaussian có xác suất hậu nghiệm lớn nhất:
+
+\begin{equation}
+    \hat{c}_i
+    =
+    \arg\max_{k\in\{1,\ldots,K\}}
+    r_{ik}
+\end{equation}
+
+Tập nhãn cụm dự đoán được xác định:
+
+\begin{equation}
+    \widehat{C}
+    =
+    \{
+        \hat{c}_1,
+        \hat{c}_2,
+        \ldots,
+        \hat{c}_N
+    \}
+\end{equation}
+
+Các chỉ số cụm này là đầu ra của SACM-GMM và được chuyển đến bước xây dựng nhãn giả trong pipeline VB-CGCD.
+
+
+
+\section{Tích hợp SACM-GMM vào pipeline VB-CGCD}
+
+\subsection{Vị trí tích hợp của phương pháp}
+
+SACM-GMM được tích hợp tại thành phần phân cụm của pipeline VB-CGCD.
+
+Thay vì thay đổi toàn bộ kiến trúc học liên tục, nghiên cứu tập trung thay thế cơ chế ước lượng covariance trong GMM bằng phương pháp covariance thích ứng.
+
+Các thành phần chính được kế thừa bao gồm:
+
+\begin{itemize}
+    \item Bộ trích xuất đặc trưng DINO-ViT-B/16.
+
+    \item Không gian đặc trưng PCA phục vụ phân loại.
+
+    \item Bộ phân loại MNGMM.
+
+    \item Quy trình tối ưu hóa dựa trên Stochastic Variational Inference (SVI).
+
+    \item Cơ chế lựa chọn mẫu và cập nhật mô hình qua các giai đoạn học tăng dần.
+\end{itemize}
+
+Thành phần được thay đổi trực tiếp là quy trình phân cụm và cập nhật covariance trong GMM.
+
+Cách tích hợp này giúp nghiên cứu tập trung khảo sát ảnh hưởng của SACM-GMM đến chất lượng nhãn giả và hiệu quả phân loại cuối cùng.
+
+
+\subsection{Xây dựng nhãn giả}
+
+Sau khi SACM-GMM hoàn thành quá trình phân cụm, các mẫu dữ liệu được gán chỉ số cụm dựa trên xác suất hậu nghiệm lớn nhất.
+
+Do chỉ số cụm không có sự tương ứng cố định với mã nhãn lớp, pipeline thực nghiệm hiện tại sử dụng Hungarian Matching để thực hiện căn chỉnh nhãn.
+
+Nhãn giả sau khi căn chỉnh được biểu diễn:
+
+\begin{equation}
+    \tilde{y}_i
+    =
+    \phi^{*}(\hat{c}_i)
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $\hat{c}_i$ là chỉ số cụm được dự đoán bởi SACM-GMM.
+
+    \item $\phi^{*}$ là ánh xạ đối sánh nhãn.
+
+    \item $\tilde{y}_i$ là nhãn giả được sử dụng trong quá trình cập nhật bộ phân loại.
+\end{itemize}
+
+Cần lưu ý rằng pipeline đang được khảo sát sử dụng thông tin nhãn thật của các lớp novel trong bước Hungarian Matching phục vụ căn chỉnh nhãn huấn luyện.
+
+Do đó, kết quả thực nghiệm end-to-end cần được diễn giải trong phạm vi giao thức hiện tại.
+
+Việc đối sánh nhãn sử dụng ground-truth trong quá trình huấn luyện là một giới hạn của giao thức thực nghiệm và chưa đáp ứng đầy đủ điều kiện khám phá lớp mới không sử dụng nhãn novel.
+
+Nghiên cứu chưa đề xuất cơ chế thay thế bước đối sánh này bằng một phương pháp hoàn toàn không sử dụng nhãn thật.
+
+
+\subsection{Cập nhật bộ phân loại MNGMM}
+
+Các vector đặc trưng trong không gian PCA 384 chiều được kết hợp với nhãn giả thu được từ thành phần phân cụm.
+
+Tập dữ liệu phục vụ quá trình cập nhật được biểu diễn khái quát:
+
+\begin{equation}
+    \widetilde{\mathcal{D}}^{t}
+    =
+    \left\{
+        \left(
+            z_i^{\mathrm{cls}},
+            \tilde{y}_i
+        \right)
+    \right\}
+\end{equation}
+
+Bộ phân loại MNGMM được cập nhật theo quy trình học của VB-CGCD, bao gồm tối ưu hóa bằng Stochastic Variational Inference, lựa chọn mẫu được dự đoán thuộc các lớp mới và thực hiện tối ưu hóa lại trên tập mẫu được lựa chọn theo giao thức triển khai.
+
+SACM-GMM không trực tiếp thay đổi hàm mục tiêu tối ưu hóa hoặc cấu trúc xác suất của bộ phân loại MNGMM.
+
+Ảnh hưởng của phương pháp đến hiệu quả phân loại chủ yếu được khảo sát thông qua sự thay đổi của kết quả phân cụm và tín hiệu nhãn giả được cung cấp cho quá trình cập nhật mô hình.
+
+
+\subsection{Dự đoán sau mỗi giai đoạn}
+
+Sau khi hoàn thành quá trình cập nhật, mô hình thực hiện phân loại các mẫu thuộc tập lớp:
+
+\begin{equation}
+    \mathcal{C}_{all}^{t}
+    =
+    \mathcal{C}_{old}^{t}
+    \cup
+    \mathcal{C}_{novel}^{t}
+\end{equation}
+
+Kết quả dự đoán được sử dụng để tính toán các chỉ số All Accuracy, Old Accuracy, Novel Accuracy và S0 Accuracy.
+
+Việc đánh giá đồng thời chất lượng phân cụm độc lập và hiệu quả phân loại end-to-end cho phép nghiên cứu phân tích liệu lợi ích từ cơ chế covariance thích ứng có được duy trì qua các thành phần tiếp theo của pipeline hay không.
+
+
+\section{Phân tích độ phức tạp tính toán}
+
+Giả sử tập dữ liệu có $N$ mẫu, mỗi mẫu có $d$ chiều đặc trưng và mô hình gồm $K$ thành phần Gaussian.
+
+Phân tích dưới đây tập trung vào độ phức tạp của một vòng lặp phân cụm, không bao gồm chi phí trích xuất đặc trưng bằng DINO, giảm chiều bằng PCA và huấn luyện bộ phân loại MNGMM.
+
+\subsection{Độ phức tạp của GMM sử dụng Full Covariance}
+
+Đối với Full Covariance, mỗi thành phần Gaussian cần lưu trữ ma trận hiệp phương sai có kích thước $d\times d$.
+
+Chi phí ước lượng covariance từ các mẫu dữ liệu có trọng số là:
+
+\begin{equation}
+    O(NKd^2)
+\end{equation}
+
+Trong quá trình tính mật độ Gaussian, việc phân rã ma trận hiệp phương sai tổng quát có độ phức tạp xấp xỉ:
+
+\begin{equation}
+    O(Kd^3)
+\end{equation}
+
+Nếu kết quả phân rã được tái sử dụng cho các mẫu trong cùng vòng lặp, chi phí tính mật độ Gaussian trên toàn bộ tập dữ liệu là:
+
+\begin{equation}
+    O(NKd^2)
+\end{equation}
+
+Do đó, độ phức tạp của một vòng lặp Full-GMM có thể được biểu diễn:
+
+\begin{equation}
+    O(NKd^2+Kd^3)
+\end{equation}
+
+
+\subsection{Độ phức tạp của GMM sử dụng Diagonal Covariance}
+
+Đối với Diagonal Covariance, mỗi thành phần Gaussian chỉ cần lưu trữ $d$ giá trị phương sai.
+
+Nếu thuật toán được triển khai bằng các phép toán chuyên biệt cho ma trận đường chéo, chi phí tính mật độ Gaussian và cập nhật covariance có thể giảm xuống:
+
+\begin{equation}
+    O(NKd)
+\end{equation}
+
+Độ phức tạp bộ nhớ dành cho covariance cũng giảm từ:
+
+\begin{equation}
+    O(Kd^2)
+\end{equation}
+
+xuống:
+
+\begin{equation}
+    O(Kd)
+\end{equation}
+
+
+\subsection{Độ phức tạp của SACM-GMM}
+
+SACM-GMM vẫn thực hiện ước lượng Full Covariance trước khi xây dựng ma trận mục tiêu đường chéo.
+
+Chi phí tính hệ số thích ứng cho toàn bộ các thành phần Gaussian là:
+
+\begin{equation}
+    O(K)
+\end{equation}
+
+Chi phí thực hiện tổ hợp covariance:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+    +
+    \epsilon I
+\end{equation}
+
+là:
+
+\begin{equation}
+    O(Kd^2)
+\end{equation}
+
+Do SACM-GMM vẫn sử dụng ma trận covariance tổng quát trong quá trình tính mật độ Gaussian, độ phức tạp của một vòng lặp là:
+
+\begin{equation}
+    O(NKd^2+Kd^3+Kd^2+K)
+\end{equation}
+
+Khi xét độ phức tạp tiệm cận, biểu thức được rút gọn thành:
+
+\begin{equation}
+    O(NKd^2+Kd^3)
+\end{equation}
+
+Như vậy, SACM-GMM có cùng bậc độ phức tạp tiệm cận với Full-GMM trong cấu hình sử dụng covariance dạng ma trận đầy đủ.
+
+Bảng~\ref{tab:sacm_complexity} trình bày so sánh độ phức tạp giữa các phương pháp.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh độ phức tạp tính toán của các phương pháp GMM}
+    \label{tab:sacm_complexity}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Phương pháp}
+        &
+        \textbf{Chi phí mỗi vòng lặp}
+        &
+        \textbf{Bộ nhớ covariance}
+        \\
+        \hline
+        Full-GMM
+        &
+        $O(NKd^2+Kd^3)$
+        &
+        $O(Kd^2)$
+        \\
+        \hline
+        Diagonal-GMM
+        &
+        $O(NKd)$
+        &
+        $O(Kd)$
+        \\
+        \hline
+        SACM-GMM
+        &
+        $O(NKd^2+Kd^3)$
+        &
+        $O(Kd^2)$
+        \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Cơ chế covariance thích ứng không làm tăng bậc độ phức tạp tiệm cận so với Full-GMM, nhưng vẫn phát sinh thêm chi phí thực hiện phép tổ hợp covariance.
+
+Do đó, không thể kết luận SACM-GMM nhanh hơn Full-GMM chỉ dựa trên công thức lý thuyết.
+
+Ngoài ra, thời gian thực thi thực tế còn phụ thuộc vào số vòng lặp đến khi đạt điều kiện dừng, phương pháp khởi tạo, thư viện triển khai và phần cứng sử dụng.
+
+Các trường hợp khảo sát nhiều giá trị $\tau$ hoặc nhiều điều kiện khởi tạo cũng phát sinh chi phí thực nghiệm bổ sung.
+
+
+\section{Đóng góp và giới hạn của phương pháp}
+
+\subsection{Đóng góp của phương pháp đề xuất}
+
+Phương pháp SACM-GMM được xây dựng nhằm khảo sát khả năng cải thiện thành phần phân cụm trong bài toán khám phá lớp mới tăng dần.
+
+Các đóng góp chính của phương pháp bao gồm:
+
+\begin{enumerate}
+    \item Xây dựng quy tắc covariance thích ứng riêng cho từng thành phần Gaussian dựa trên lượng dữ liệu hỗ trợ và số chiều đặc trưng.
+
+    \item Sử dụng tỷ lệ support trên mỗi chiều đặc trưng để điều chỉnh mức độ kết hợp giữa Full Covariance và Diagonal Covariance.
+
+    \item Tích hợp quy tắc covariance thích ứng vào bước cập nhật tham số trong quy trình lặp dựa trên EM.
+
+    \item Xây dựng cơ chế điều chỉnh shrinkage thông qua tham số $\tau$, cho phép khảo sát sự chuyển tiếp giữa các cấu trúc covariance khác nhau.
+
+    \item Tích hợp SACM-GMM vào pipeline VB-CGCD để kiểm chứng ảnh hưởng của covariance adaptation đến chất lượng phân cụm, nhãn giả và hiệu quả học liên tục trên dữ liệu lỗi ngoại quan.
+\end{enumerate}
+
+Phương pháp kế thừa nguyên lý Linear Covariance Shrinkage và các nghiên cứu regularized GMM đã được công bố.
+
+Đóng góp của đồ án tập trung vào việc xây dựng, triển khai và kiểm chứng quy tắc thích ứng dựa trên support trong bối cảnh khám phá lớp mới, thay vì đề xuất một nguyên lý shrinkage hoàn toàn mới.
+
+
+\subsection{Giới hạn của phương pháp đề xuất}
+
+Bên cạnh các đặc điểm trên, SACM-GMM vẫn tồn tại một số giới hạn.
+
+Thứ nhất, công thức hệ số thích ứng:
+
+\begin{equation}
+    \alpha_k=\frac{N_k}{N_k+\tau d}
+\end{equation}
+
+được xây dựng theo hướng heuristic dựa trên các yêu cầu thiết kế. Nghiên cứu chưa chứng minh đây là bộ ước lượng tối ưu xét theo sai số covariance hoặc hiệu quả phân cụm.
+
+Thứ hai, lượng dữ liệu hỗ trợ $N_k$ không phản ánh đầy đủ độ ổn định của cấu trúc hiệp phương sai. Những yếu tố như phân bố responsibility, mức độ nhiễu và hình dạng dữ liệu cũng có thể ảnh hưởng đến chất lượng ước lượng.
+
+Thứ ba, phương pháp vẫn phụ thuộc vào tham số $\tau$. Việc xác định một giá trị phù hợp với các giai đoạn học khác nhau chưa được giải quyết hoàn toàn.
+
+Thứ tư, quá trình cập nhật covariance bằng shrinkage chưa được chứng minh là bảo toàn tính đơn điệu của hàm log-likelihood như thuật toán EM tiêu chuẩn.
+
+Thứ năm, sự cải thiện chất lượng phân cụm không bảo đảm hiệu quả phân loại end-to-end luôn được cải thiện, do kết quả cuối cùng còn phụ thuộc vào các thành phần khác của pipeline VB-CGCD.
+
+Thứ sáu, giao thức thực nghiệm hiện tại vẫn sử dụng nhãn thật của lớp novel trong bước căn chỉnh nhãn huấn luyện bằng Hungarian Matching. Do đó, cần tiếp tục hoàn thiện giao thức đánh giá không sử dụng nhãn novel trong quá trình huấn luyện.
+
+Cuối cùng, số lượng lớp mới tại mỗi giai đoạn vẫn được xác định theo giao thức thực nghiệm. Việc tự động ước lượng số lớp mới nằm ngoài phạm vi của phương pháp hiện tại.
+
+Những giới hạn trên là cơ sở để xây dựng các thực nghiệm kiểm chứng và định hướng hoàn thiện SACM-GMM trong các chương tiếp theo.

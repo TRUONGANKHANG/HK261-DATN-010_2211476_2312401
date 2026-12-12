@@ -1,0 +1,245 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {chapter}{Bảng thuật ngữ}{iv}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Giới thiệu}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Đặt vấn đề}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Mục tiêu}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Mục tiêu tổng quát}{3}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Mục tiêu cụ thể}{3}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}Phạm vi}{4}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Cấu trúc của báo cáo}{6}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Các công trình nghiên cứu liên quan}{8}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Novel Category Discovery (NCD)}{8}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Generalized Category Discovery (GCD)}{9}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Continual Generalized Category Discovery (C-GCD)}{9}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Phương pháp VB-CGCD của Dai và Chauhan (2025)}{10}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Nghiên cứu của Ledoit và Wolf (2004) về ước lượng ma trận hiệp phương sai}{11}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Nghiên cứu của Schäfer và Strimmer (2005) về Covariance Shrinkage trên dữ liệu nhiều chiều}{12}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Nghiên cứu của Halbe và cộng sự (2013) về Regularized Gaussian Mixture Model}{13}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Tổng hợp các công trình liên quan và khoảng trống nghiên cứu}{14}{section.2.8}%
+\contentsline {chapter}{\numberline {3}Cơ sở lý thuyết và các phương pháp liên quan}{16}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Bài toán khám phá lớp mới trong môi trường học liên tục (C-GCD)}{16}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Biểu diễn bài toán}{16}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Các thách thức trong bài toán C-GCD}{17}{subsection.3.1.2}%
+\contentsline {section}{\numberline {3.2}Trích xuất đặc trưng bằng DINO-ViT}{18}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Vision Transformer}{18}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Phương pháp DINO}{18}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Giảm chiều đặc trưng bằng Principal Component Analysis (PCA)}{19}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Nguyên lý của PCA}{19}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Vai trò của PCA trong nghiên cứu}{20}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Mô hình hỗn hợp Gaussian (GMM)}{21}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Khái niệm}{21}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Phân phối Gaussian đa biến}{22}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Vai trò của GMM trong VB-CGCD}{23}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Thuật toán Expectation--Maximization (EM)}{23}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Bước Expectation (E-step)}{24}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Bước Maximization (M-step)}{24}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Điều kiện dừng và hội tụ}{25}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}Ma trận hiệp phương sai trong GMM}{26}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Ý nghĩa của ma trận hiệp phương sai}{26}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Full Covariance}{27}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Diagonal Covariance}{27}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}So sánh độ phức tạp của hai dạng covariance}{28}{subsection.3.6.4}%
+\contentsline {subsection}{\numberline {3.6.5}Ảnh hưởng của số mẫu hỗ trợ đến covariance}{29}{subsection.3.6.5}%
+\contentsline {section}{\numberline {3.7}Kỹ thuật Covariance Shrinkage}{29}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Nguyên lý Linear Covariance Shrinkage}{29}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Sự cân bằng giữa sai lệch và phương sai ước lượng}{30}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Shrinkage với ma trận mục tiêu đường chéo}{31}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Regularization và ổn định số học}{31}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}Cơ sở xây dựng phương pháp SACM-GMM}{32}{subsection.3.7.5}%
+\contentsline {section}{\numberline {3.8}Sinh nhãn giả và Hungarian Matching}{33}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Sinh nhãn giả từ GMM}{33}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Ảnh hưởng của chất lượng nhãn giả}{33}{subsection.3.8.2}%
+\contentsline {subsection}{\numberline {3.8.3}Thuật toán Hungarian Matching}{34}{subsection.3.8.3}%
+\contentsline {subsection}{\numberline {3.8.4}Phân biệt đối sánh trong đánh giá và huấn luyện}{35}{subsection.3.8.4}%
+\contentsline {section}{\numberline {3.9}Các chỉ số đánh giá chất lượng phân cụm}{35}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Clustering Accuracy (ACC)}{35}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}Normalized Mutual Information (NMI)}{36}{subsection.3.9.2}%
+\contentsline {subsection}{\numberline {3.9.3}Adjusted Rand Index (ARI)}{37}{subsection.3.9.3}%
+\contentsline {subsection}{\numberline {3.9.4}Ý nghĩa của việc kết hợp các chỉ số}{37}{subsection.3.9.4}%
+\contentsline {section}{\numberline {3.10}Các chỉ số đánh giá học liên tục End-to-End}{38}{section.3.10}%
+\contentsline {subsection}{\numberline {3.10.1}All Accuracy}{38}{subsection.3.10.1}%
+\contentsline {subsection}{\numberline {3.10.2}Old Accuracy}{38}{subsection.3.10.2}%
+\contentsline {subsection}{\numberline {3.10.3}Novel Accuracy}{38}{subsection.3.10.3}%
+\contentsline {subsection}{\numberline {3.10.4}S0 Accuracy}{39}{subsection.3.10.4}%
+\contentsline {subsection}{\numberline {3.10.5}Mối quan hệ giữa All, Old và Novel Accuracy}{39}{subsection.3.10.5}%
+\contentsline {section}{\numberline {3.11}Đánh giá độ ổn định của kết quả thực nghiệm}{40}{section.3.11}%
+\contentsline {subsection}{\numberline {3.11.1}Ảnh hưởng của điều kiện khởi tạo}{40}{subsection.3.11.1}%
+\contentsline {subsection}{\numberline {3.11.2}Giá trị trung bình và độ lệch chuẩn}{40}{subsection.3.11.2}%
+\contentsline {subsection}{\numberline {3.11.3}So sánh giữa các phương pháp}{41}{subsection.3.11.3}%
+\contentsline {chapter}{\numberline {4}Phương pháp đề xuất}{42}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Kiến trúc tổng thể của phương pháp}{42}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Giai đoạn học các lớp cơ sở}{43}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Giai đoạn học tăng dần}{43}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Thành phần cải tiến SACM-GMM}{44}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Đầu ra của hệ thống}{44}{subsection.4.1.4}%
+\contentsline {section}{\numberline {4.2}Động cơ và cơ sở xây dựng SACM-GMM}{45}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Hạn chế của Full Covariance}{45}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Hạn chế của Diagonal Covariance}{45}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Giả thuyết nghiên cứu}{46}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}Xây dựng công thức covariance thích ứng}{46}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Kế thừa nguyên lý Linear Covariance Shrinkage}{46}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Xây dựng đại lượng support trên mỗi chiều đặc trưng}{48}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Các yêu cầu đối với hệ số thích ứng}{48}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Đề xuất các hàm thích ứng}{49}{subsection.4.3.4}%
+\contentsline {subsubsection}{Hàm phân thức bậc nhất}{50}{subsubsection*.11}%
+\contentsline {subsubsection}{Hàm phân thức bậc hai}{50}{subsubsection*.12}%
+\contentsline {subsection}{\numberline {4.3.5}Lựa chọn hàm thích ứng}{51}{subsection.4.3.5}%
+\contentsline {subsection}{\numberline {4.3.6}Công thức SACM-GMM hoàn chỉnh}{52}{subsection.4.3.6}%
+\contentsline {subsection}{\numberline {4.3.7}Phân tích tính chất toán học của phương pháp}{53}{subsection.4.3.7}%
+\contentsline {subsubsection}{Miền giá trị của hệ số thích ứng}{53}{subsubsection*.14}%
+\contentsline {subsubsection}{Ảnh hưởng của lượng dữ liệu hỗ trợ}{54}{subsubsection*.15}%
+\contentsline {subsubsection}{Ảnh hưởng của số chiều đặc trưng}{54}{subsubsection*.16}%
+\contentsline {subsubsection}{Ảnh hưởng của tham số shrinkage}{55}{subsubsection*.17}%
+\contentsline {subsubsection}{Các trường hợp giới hạn}{55}{subsubsection*.18}%
+\contentsline {subsubsection}{Điểm cân bằng giữa Full và Diagonal Covariance}{56}{subsubsection*.19}%
+\contentsline {subsubsection}{Ảnh hưởng đến các phần tử covariance}{56}{subsubsection*.20}%
+\contentsline {subsubsection}{Tính xác định dương của ma trận covariance}{57}{subsubsection*.21}%
+\contentsline {section}{\numberline {4.4}Quy trình thuật toán SACM-GMM}{58}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Đầu vào và đầu ra của thuật toán}{58}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Khởi tạo mô hình}{59}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Bước Expectation (E-step)}{59}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Bước cập nhật tham số (M-step cải tiến)}{60}{subsection.4.4.4}%
+\contentsline {subsubsection}{Tính lượng dữ liệu hỗ trợ}{60}{subsubsection*.22}%
+\contentsline {subsubsection}{Cập nhật trọng số hỗn hợp}{60}{subsubsection*.23}%
+\contentsline {subsubsection}{Cập nhật vector trung bình}{60}{subsubsection*.24}%
+\contentsline {subsubsection}{Ước lượng Full Covariance}{61}{subsubsection*.25}%
+\contentsline {subsubsection}{Xây dựng Diagonal Covariance}{61}{subsubsection*.26}%
+\contentsline {subsubsection}{Tính hệ số thích ứng}{61}{subsubsection*.27}%
+\contentsline {subsubsection}{Cập nhật ma trận covariance thích ứng}{61}{subsubsection*.28}%
+\contentsline {subsection}{\numberline {4.4.5}Điều kiện dừng}{62}{subsection.4.4.5}%
+\contentsline {subsection}{\numberline {4.4.6}Sinh nhãn cụm}{62}{subsection.4.4.6}%
+\contentsline {section}{\numberline {4.5}Tích hợp SACM-GMM vào pipeline VB-CGCD}{63}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Vị trí tích hợp của phương pháp}{63}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Xây dựng nhãn giả}{63}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Cập nhật bộ phân loại MNGMM}{64}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}Dự đoán sau mỗi giai đoạn}{64}{subsection.4.5.4}%
+\contentsline {section}{\numberline {4.6}Phân tích độ phức tạp tính toán}{65}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Độ phức tạp của GMM sử dụng Full Covariance}{65}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Độ phức tạp của GMM sử dụng Diagonal Covariance}{66}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Độ phức tạp của SACM-GMM}{66}{subsection.4.6.3}%
+\contentsline {section}{\numberline {4.7}Đóng góp và giới hạn của phương pháp}{67}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Đóng góp của phương pháp đề xuất}{67}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Giới hạn của phương pháp đề xuất}{68}{subsection.4.7.2}%
+\contentsline {chapter}{\numberline {5}Quá trình thực nghiệm và cơ sở hình thành phương pháp đề xuất}{70}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Phân tích bài toán và thiết lập thực nghiệm ban đầu}{70}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Bộ dữ liệu thực nghiệm}{70}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Giao thức học tăng dần}{71}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Không gian biểu diễn đặc trưng}{72}{subsection.5.1.3}%
+\contentsline {subsection}{\numberline {5.1.4}Các phương pháp đối chứng}{73}{subsection.5.1.4}%
+\contentsline {section}{\numberline {5.2}Phân tích kết quả VB-CGCD theo từng giai đoạn học tăng dần}{73}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Kết quả khảo sát Baseline ban đầu}{73}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Kết quả tại Stage 0}{74}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Kết quả tại Stage 1}{74}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}Kết quả tại Stage 2}{74}{subsection.5.2.4}%
+\contentsline {subsection}{\numberline {5.2.5}Kết quả tại Stage 3}{75}{subsection.5.2.5}%
+\contentsline {subsection}{\numberline {5.2.6}Nhận xét tổng hợp}{75}{subsection.5.2.6}%
+\contentsline {section}{\numberline {5.3}Khảo sát ảnh hưởng của các dạng covariance trong GMM}{76}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Thiết lập thực nghiệm}{76}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Kết quả thực nghiệm}{77}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Phân tích kết quả}{77}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Cơ sở thực nghiệm hình thành SACM-GMM}{78}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Thực nghiệm kiểm chứng SACM-GMM}{78}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Thiết lập thực nghiệm}{78}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Kết quả phân cụm trên tập train}{79}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}Phân tích kết quả}{79}{subsection.5.5.3}%
+\contentsline {section}{\numberline {5.6}Phân tích ảnh hưởng của tham số shrinkage}{80}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Mục tiêu thực nghiệm}{80}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Thiết lập các cấu hình khảo sát}{80}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}Kết quả Ablation Study}{81}{subsection.5.6.3}%
+\contentsline {subsection}{\numberline {5.6.4}Phân tích ảnh hưởng của $\tau $ theo từng giai đoạn}{81}{subsection.5.6.4}%
+\contentsline {subsection}{\numberline {5.6.5}Nhận xét tổng hợp}{82}{subsection.5.6.5}%
+\contentsline {section}{\numberline {5.7}Phân tích số mẫu hiệu dụng và độ ổn định covariance}{82}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Mục tiêu khảo sát}{82}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Phương pháp đánh giá độ ổn định}{82}{subsection.5.7.2}%
+\contentsline {subsection}{\numberline {5.7.3}Kết quả thực nghiệm}{83}{subsection.5.7.3}%
+\contentsline {subsection}{\numberline {5.7.4}Phân tích kết quả}{83}{subsection.5.7.4}%
+\contentsline {subsection}{\numberline {5.7.5}Ảnh hưởng đến thiết kế SACM-GMM}{84}{subsection.5.7.5}%
+\contentsline {section}{\numberline {5.8}Kiểm chứng cơ chế lựa chọn tham số không giám sát}{84}{section.5.8}%
+\contentsline {subsection}{\numberline {5.8.1}Động cơ thực nghiệm}{84}{subsection.5.8.1}%
+\contentsline {subsection}{\numberline {5.8.2}Quy trình lựa chọn tham số}{85}{subsection.5.8.2}%
+\contentsline {subsection}{\numberline {5.8.3}Kết quả lựa chọn tham số}{85}{subsection.5.8.3}%
+\contentsline {subsection}{\numberline {5.8.4}Phân tích kết quả}{85}{subsection.5.8.4}%
+\contentsline {section}{\numberline {5.9}Đánh giá khả năng phân cụm trên tập test}{86}{section.5.9}%
+\contentsline {subsection}{\numberline {5.9.1}Mục tiêu thực nghiệm}{86}{subsection.5.9.1}%
+\contentsline {subsection}{\numberline {5.9.2}Kết quả với tham số được lựa chọn bằng validation likelihood}{86}{subsection.5.9.2}%
+\contentsline {subsection}{\numberline {5.9.3}So sánh các cấu hình shrinkage cố định trên tập test}{87}{subsection.5.9.3}%
+\contentsline {subsection}{\numberline {5.9.4}Phân tích kết quả tại Stage 3}{88}{subsection.5.9.4}%
+\contentsline {section}{\numberline {5.10}Phân tích chất lượng nhãn giả}{89}{section.5.10}%
+\contentsline {subsection}{\numberline {5.10.1}Mục tiêu thực nghiệm}{89}{subsection.5.10.1}%
+\contentsline {subsection}{\numberline {5.10.2}Kết quả khảo sát tại Stage 3}{89}{subsection.5.10.2}%
+\contentsline {subsection}{\numberline {5.10.3}Ý nghĩa đối với quá trình học liên tục}{90}{subsection.5.10.3}%
+\contentsline {section}{\numberline {5.11}Đánh giá độ nhạy với điều kiện khởi tạo}{91}{section.5.11}%
+\contentsline {subsection}{\numberline {5.11.1}Động cơ thực nghiệm}{91}{subsection.5.11.1}%
+\contentsline {subsection}{\numberline {5.11.2}Thiết lập thực nghiệm}{91}{subsection.5.11.2}%
+\contentsline {subsection}{\numberline {5.11.3}Kết quả thực nghiệm}{91}{subsection.5.11.3}%
+\contentsline {subsection}{\numberline {5.11.4}Phân tích kết quả}{91}{subsection.5.11.4}%
+\contentsline {section}{\numberline {5.12}Tổng hợp kết quả và định hướng hoàn thiện}{92}{section.5.12}%
+\contentsline {subsection}{\numberline {5.12.1}Tổng hợp kết quả thực nghiệm}{92}{subsection.5.12.1}%
+\contentsline {subsection}{\numberline {5.12.2}Những vấn đề chưa được giải quyết}{93}{subsection.5.12.2}%
+\contentsline {subsection}{\numberline {5.12.3}Chuyển tiếp sang thực nghiệm End-to-End}{94}{subsection.5.12.3}%
+\contentsline {chapter}{\numberline {6}Thực nghiệm và kết quả}{95}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Thiết lập thực nghiệm}{95}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Thông số các tập dữ liệu}{95}{subsection.6.1.1}%
+\contentsline {subsubsection}{Bộ dữ liệu thực nghiệm}{95}{subsubsection*.42}%
+\contentsline {subsection}{\numberline {6.1.2}Giao thức phân chia và tổ chức dữ liệu}{97}{subsection.6.1.2}%
+\contentsline {subsubsection}{Tiền xử lý dữ liệu}{97}{subsubsection*.44}%
+\contentsline {subsubsection}{Tổ chức các giai đoạn học liên tục}{97}{subsubsection*.45}%
+\contentsline {subsubsection}{Dữ liệu huấn luyện}{98}{subsubsection*.46}%
+\contentsline {subsubsection}{Dữ liệu kiểm tra}{99}{subsubsection*.48}%
+\contentsline {subsection}{\numberline {6.1.3}Cấu hình mô hình và tham số thực nghiệm}{100}{subsection.6.1.3}%
+\contentsline {subsubsection}{Bộ trích xuất đặc trưng}{100}{subsubsection*.50}%
+\contentsline {subsubsection}{Cấu hình giảm chiều đặc trưng}{100}{subsubsection*.51}%
+\contentsline {subsubsection}{Các tham số thực nghiệm}{101}{subsubsection*.52}%
+\contentsline {subsection}{\numberline {6.1.4}Các phương pháp đối chứng}{103}{subsection.6.1.4}%
+\contentsline {subsubsection}{Full-GMM}{103}{subsubsection*.54}%
+\contentsline {subsubsection}{Diagonal-GMM}{103}{subsubsection*.55}%
+\contentsline {subsubsection}{SACM-GMM}{103}{subsubsection*.56}%
+\contentsline {subsubsection}{Thiết kế thực nghiệm đối chứng}{104}{subsubsection*.57}%
+\contentsline {subsection}{\numberline {6.1.5}Chỉ số đánh giá}{104}{subsection.6.1.5}%
+\contentsline {subsubsection}{Các chỉ số đánh giá chất lượng phân cụm}{105}{subsubsection*.59}%
+\contentsline {subsubsection}{Độ chính xác phân loại End-to-End}{105}{subsubsection*.60}%
+\contentsline {subsubsection}{Mức độ quên kiến thức cơ sở ($\mathcal {M}_f$)}{106}{subsubsection*.61}%
+\contentsline {subsubsection}{Khả năng học và khám phá lớp mới ($\mathcal {M}_d$)}{107}{subsubsection*.62}%
+\contentsline {subsubsection}{Đánh giá độ ổn định qua nhiều random seed}{108}{subsubsection*.63}%
+\contentsline {subsubsection}{Tổng hợp các chỉ số đánh giá}{109}{subsubsection*.64}%
+\contentsline {subsection}{\numberline {6.1.6}Giới hạn của giao thức thực nghiệm}{109}{subsection.6.1.6}%
+\contentsline {section}{\numberline {6.2}Kết quả thực nghiệm}{111}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Kết quả thực nghiệm End-to-End theo từng giai đoạn}{112}{subsection.6.2.1}%
+\contentsline {subsubsection}{Kết quả tại Stage 0}{112}{subsubsection*.67}%
+\contentsline {subsubsection}{Kết quả tại Stage 1}{113}{subsubsection*.68}%
+\contentsline {subsubsection}{Kết quả tại Stage 2}{113}{subsubsection*.69}%
+\contentsline {subsubsection}{Kết quả tại Stage 3}{114}{subsubsection*.70}%
+\contentsline {subsection}{\numberline {6.2.2}Phân tích mức chênh lệch giữa các phương pháp}{114}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Đánh giá mức độ quên và khả năng học lớp mới}{115}{subsection.6.2.3}%
+\contentsline {subsubsection}{Mức độ quên kiến thức cơ sở}{116}{subsubsection*.73}%
+\contentsline {subsubsection}{Khả năng học lớp mới trung bình}{116}{subsubsection*.74}%
+\contentsline {subsection}{\numberline {6.2.4}Phân tích quá trình lựa chọn mẫu thuộc lớp mới}{117}{subsection.6.2.4}%
+\contentsline {subsection}{\numberline {6.2.5}Phân tích mối quan hệ giữa chất lượng phân cụm và hiệu quả End-to-End}{118}{subsection.6.2.5}%
+\contentsline {subsection}{\numberline {6.2.6}Nhận xét tổng hợp}{120}{subsection.6.2.6}%
+\contentsline {chapter}{\numberline {7}Tổng kết và định hướng phát triển}{121}{chapter.7}%
+\contentsline {chapter}{\numberline {8}Tổng kết và định hướng phát triển}{122}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Tổng kết}{122}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Các kết quả đạt được}{123}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Kết quả về cơ sở lý thuyết và phương pháp}{123}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Kết quả đánh giá chất lượng phân cụm}{124}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Kết quả tích hợp vào pipeline VB-CGCD}{124}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Đóng góp của đồ án}{126}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Hạn chế của nghiên cứu}{127}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}Giới hạn của quy tắc covariance thích ứng}{127}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}Giới hạn của việc sử dụng support}{128}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.3}Sự phụ thuộc vào tham số shrinkage}{128}{subsection.8.4.3}%
+\contentsline {subsection}{\numberline {8.4.4}Khoảng cách giữa chất lượng phân cụm và hiệu quả End-to-End}{129}{subsection.8.4.4}%
+\contentsline {subsection}{\numberline {8.4.5}Giới hạn của giao thức khám phá lớp mới}{129}{subsection.8.4.5}%
+\contentsline {subsection}{\numberline {8.4.6}Giới hạn về quy mô thực nghiệm}{129}{subsection.8.4.6}%
+\contentsline {subsection}{\numberline {8.4.7}Giới hạn trong ứng dụng kiểm tra ngoại quan}{130}{subsection.8.4.7}%
+\contentsline {section}{\numberline {8.5}Định hướng phát triển}{130}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}Phát triển cơ chế covariance thích ứng kết hợp Support và Stability}{131}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Cải tiến cơ chế lựa chọn tham số shrinkage}{131}{subsection.8.5.2}%
+\contentsline {subsection}{\numberline {8.5.3}Hoàn thiện cơ sở toán học của SACM-GMM}{132}{subsection.8.5.3}%
+\contentsline {subsection}{\numberline {8.5.4}Cải thiện chất lượng nhãn giả}{132}{subsection.8.5.4}%
+\contentsline {subsection}{\numberline {8.5.5}Cải thiện sự kết nối giữa phân cụm và bộ phân loại}{133}{subsection.8.5.5}%
+\contentsline {subsection}{\numberline {8.5.6}Hoàn thiện giao thức khám phá lớp mới không sử dụng nhãn thật}{134}{subsection.8.5.6}%
+\contentsline {subsection}{\numberline {8.5.7}Mở rộng quy mô và độ tin cậy của thực nghiệm}{134}{subsection.8.5.7}%
+\contentsline {subsection}{\numberline {8.5.8}Phát triển ứng dụng kiểm tra ngoại quan trong thực tế}{135}{subsection.8.5.8}%
+\contentsline {section}{\numberline {8.6}Kết luận chung}{135}{section.8.6}%
+\contentsline {chapter}{Tài liệu tham khảo}{138}{chapter*.80}%

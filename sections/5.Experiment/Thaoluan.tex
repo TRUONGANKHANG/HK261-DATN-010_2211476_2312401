@@ -1,0 +1,45 @@
+\section{Thảo luận}
+
+\subsection{Thiết lập cấu hình siêu tham số hệ thống}
+
+Tiến trình tối ưu hóa ngẫu nhiên SVI và hàm hiệu chỉnh Log-Boost thích ứng được cấu hình dựa trên bộ siêu tham số thực nghiệm tối ưu bao gồm:
+\begin{itemize}
+    \item \textbf{Tốc độ học (\textit{Learning rate}):} Thiết lập $\eta = 0.001$ với bộ tối ưu hóa Adam nhằm kiểm soát tốc độ dịch chuyển của các tâm cụm Gauss $\boldsymbol{\mu}$.
+    \item \textbf{Hệ số dãn biên Log-Boost ($\alpha$):} Được cấu hình cố định tại mức $0.15$ kết hợp màng bọc giới hạn an toàn tối đa $\text{new\_boost} = 0.18$ nhằm cân bằng ranh giới giữa cụm cũ và cụm Novel.
+    \item \textbf{Hệ số điều hòa Jitter Regularization ($\epsilon$):} Sử dụng tỷ lệ nhiễu đối xứng cộng mảng đơn vị $\epsilon = 10^{-5}$ để bảo toàn thuộc tính xác định dương cho ma trận hiệp phương sai $\boldsymbol{\Sigma}$, chặn đứng hoàn toàn hiện tượng sụp đổ số thực khi ma trận bị suy biến.
+\end{itemize}
+
+\subsection{Môi trường triển khai và cấu hình phần mềm}
+Nhằm đảm bảo tính ổn định và khả năng tái lập của toàn bộ các kết quả thực nghiệm, hệ thống đề xuất được cấu hình và vận hành đồng nhất trong môi trường triển khai chi tiết dưới đây:
+\begin{itemize}
+    \item \textbf{Môi trường phần cứng triển khai:} Chu trình huấn luyện ngoại tuyến hai tầng) và tiến trình tối ưu hóa ngẫu nhiên trực tuyến SVI được tăng tốc tính toán trực tiếp trên môi trường điện toán đám mây \textbf{Kaggle Notebook}, sử dụng tài nguyên gia tốc phần cứng \textbf{GPU NVIDIA T4x2}. Cấu hình này giúp đảm bảo năng lực bộ nhớ phân tán để xử lý song song các ma trận hiệp phương sai mật độ lớn và tối ưu hóa tốc độ tính toán gradient tự động của JAX.
+    \item \textbf{Môi trường cấu hình phần mềm:} Kiến trúc lõi của hệ thống được lập trình hoàn chỉnh trên nền tảng Python, tận dụng hiệu năng biên dịch JIT (\textit{Just-In-Time}) cao của thư viện JAX và khung xác suất NumPyro Store. Backbone trích xuất đặc trưng hình cầu cao chiều bậc hai ($L_2$) sử dụng mô hình Vision Transformer kế thừa từ các trọng số tiền huấn luyện mã nguồn mở của DINO.
+\end{itemize}
+
+\subsection{Khả năng giải phóng mô hình khỏi hiện tượng overconfidence vào lớp cũ}
+
+Chỉ số $\mathcal{M}_d$ vượt trội của phương pháp đề xuất ($79.80$ trên C100 và $70.80$ trên TinyImageNet) đã chứng minh vai trò của thuật toán tăng cường Log-Boost trong việc giải phóng mô hình khỏi sự thiên lệch phân phối nhãn do pha Offline gây ra. 
+
+Việc cộng tuyến tính biến lực đẩy động directly vào không gian log-likelihood âm giúp nới rộng ranh giới hình học của các cụm Novel, hỗ trợ hàm lựa chọn nhãn MAP bóc tách chính xác các mẫu thuộc lớp mới ra khỏi vùng ảnh hưởng của các lớp cũ mà không cần đến nhãn thật của dữ liệu trực tuyến.
+
+\subsection{Vai trò của điều hòa Jitter Regularization và ma trận hiệp phương sai}
+Việc mô hình hóa trực tiếp phân phối Gauss đa biến đầy đủ giúp giữ vững hình dáng elip ranh giới của các lớp cũ, bắt trọn hướng xoay và thuộc tính tương quan chéo của không gian nhúng từ backbone DINO. 
+
+Bên cạnh đó, phép cộng nhiễu đối xứng mảng đơn vị hoạt động như một bộ lọc kháng nhiễu hiệu quả, ép tất cả các giá trị riêng luôn dương nhằm cô lập hệ thống khỏi lỗi sụp đổ số thực (NaN) khi bộ tối ưu hóa cập nhật gradient qua toán tử Trace ELBO của NumPyro.
+
+\subsection{Ưu điểm vượt trội so với phương pháp VB-CGCD}
+
+Khi so sánh trực tiếp với baseline VB-CGCD, phương pháp đề xuất bộc lộ các thế mạnh thực nghiệm rõ rệt:
+\begin{itemize}
+    \item \textbf{Tỷ lệ học lớp mới (\(\mathcal{M}_d\)) cao hơn:} Trên hai tập dữ liệu quy mô lớn là C100 và TinyImageNet, mô hình đề xuất đạt chỉ số \(\mathcal{M}_d\) lần lượt là $79.80$ và $70.80$, vượt qua VB-CGCD (chỉ đạt $79.14$ và $68.12$).
+    \item \textbf{Năng lực phân cụm lớp mới (New) vượt trội ở Stage 5:} Độ chính xác trên các lớp mới xuất hiện ở online stage của đồ án cao hơn hẳn VB-CGCD trên hầu hết các benchmark: đạt $80.00\%$ trên C100 (vượt VB-CGCD với $76.90\%$), đạt $61.40\%$ trên TinyImageNet (vượt VB-CGCD với $55.20\%$), và đạt $49.29\%$ trên CUB (vượt VB-CGCD với $46.14\%$).
+    \item \textbf{Khởi tạo tham số ban đầu tốt hơn nhờ pha Offline:} Việc tích hợp mạng học meta ngoại tuyến hai tầng từ MetaGCD giúp mô hình sở hữu một bộ tham số mỏ neo $\theta^*$ tối ưu ngay từ Base Stage, tạo lợi thế tách cụm Novel ở các giai đoạn sau thay vì phụ thuộc hoàn toàn vào suy diễn biến phân trực tuyến từ đầu như VB-CGCD.
+\end{itemize}
+
+\subsection{Hạn chế}
+
+Mặc dù đạt được những cải tiến đáng ghi nhận về năng lực học lớp mới, hệ thống đề xuất vẫn tồn tại hai giới hạn thực nghiệm cốt lõi:
+
+Thứ nhất, mô hình phải chịu một mức độ đánh đổi nhất định giữa stability và  plasticity. Số liệu tại Bảng~\ref{tab:forgetting_novelty} bộc lộ tỷ lệ quên $\mathcal{M}_f$ của hệ thống đề xuất cao hơn VB-CGCD từ $1.5\%$ đến $3\%$. Bản chất của hiện tượng này đến từ việc lực đẩy Log-Boost hoạt động mạnh để giải phóng không gian Novel. Khi chu trình SVI cập nhật tham số cụm mới, các điểm sát biên chịu áp lực gradient đẩy ngược, làm dãn nhẹ cấu trúc mỏ neo Gauss của các lớp cũ trong Parameter Store và gây nên hiện tượng quên nhẹ tri thức cũ.
+
+Thứ hai, hệ thống bộc lộ sự dao động hiệu năng trên các tập dữ liệu  fine-grained do giới hạn về quy mô mẫu quan sát. Trên tập CUB, sự khác biệt đặc trưng giữa các loài chim là cực kỳ nhỏ và chồng lấn cao chiều, trong khi thiết lập thực nghiệm chỉ cung cấp thưa thớt 25 mẫu cho mỗi lớp. Kích thước mẫu quá nhỏ khiến vòng lặp suy diễn ngẫu nhiên SVI của NumPyro bị nhiễu động mạnh khi ước lượng các thành phần hiệp phương sai chéo, ma trận đầy đủ không thể hội tụ tối ưu dẫn đến việc gán nhầm nhãn giả giữa cụm cũ và cụm mới trong các online stages.

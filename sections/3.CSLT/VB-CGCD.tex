@@ -1,0 +1,1159 @@
+
+\section{Bài toán khám phá lớp mới trong môi trường học liên tục (C-GCD)}
+
+Khám phá lớp mới trong môi trường học liên tục (\textit{Continual Generalized Category Discovery} -- C-GCD) là bài toán mở rộng từ Novel Category Discovery (NCD) và Generalized Category Discovery (GCD), trong đó mô hình cần liên tục khám phá các lớp mới từ dữ liệu không nhãn, đồng thời duy trì khả năng nhận diện các lớp đã học trước đó.
+
+Khác với các bài toán phân loại truyền thống, tập hợp các lớp trong C-GCD không được giả định là cố định trong suốt quá trình học. Thay vào đó, các lớp mới có thể xuất hiện qua nhiều giai đoạn, trong khi dữ liệu tại mỗi giai đoạn có thể đồng thời chứa các mẫu thuộc lớp cũ và lớp mới.
+
+\subsection{Biểu diễn bài toán}
+
+Giả sử quá trình học được tổ chức thành $T+1$ giai đoạn, được đánh số từ $t=0$ đến $t=T$.
+
+Tại giai đoạn ban đầu ($t=0$), mô hình được huấn luyện trên tập dữ liệu có nhãn:
+
+\begin{equation}
+    \mathcal{D}^{0}
+    =
+    \{(x_i^{0},y_i^{0})\}_{i=1}^{N_0}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $x_i^{0}$ là mẫu dữ liệu thứ $i$ tại giai đoạn ban đầu.
+    \item $y_i^{0}$ là nhãn tương ứng của mẫu dữ liệu.
+    \item $N_0$ là tổng số mẫu tại giai đoạn ban đầu.
+    \item $\mathcal{C}_0$ là tập hợp các lớp ban đầu.
+\end{itemize}
+
+Tại mỗi giai đoạn tiếp theo ($t>0$), mô hình tiếp nhận tập dữ liệu:
+
+\begin{equation}
+    \mathcal{D}^{t}
+    =
+    \{x_i^{t}\}_{i=1}^{N_t}
+\end{equation}
+
+Tập dữ liệu tại giai đoạn $t$ có thể chứa các mẫu thuộc tập lớp đã biết $\mathcal{C}_{old}^{t}$ và tập lớp mới $\mathcal{C}_{novel}^{t}$.
+
+Hai tập lớp này thỏa mãn:
+
+\begin{equation}
+    \mathcal{C}_{old}^{t}
+    \cap
+    \mathcal{C}_{novel}^{t}
+    =
+    \varnothing
+\end{equation}
+
+Tập hợp tất cả các lớp mà mô hình cần nhận diện sau giai đoạn $t$ được xác định:
+
+\begin{equation}
+    \mathcal{C}_{all}^{t}
+    =
+    \mathcal{C}_{old}^{t}
+    \cup
+    \mathcal{C}_{novel}^{t}
+\end{equation}
+
+Trong thiết lập C-GCD lý tưởng, nhãn thật của các lớp mới không được cung cấp cho mô hình trong quá trình huấn luyện.
+
+\subsection{Các thách thức trong bài toán C-GCD}
+
+Bài toán C-GCD đặt ra một số thách thức chính:
+
+\begin{itemize}
+    \item \textbf{Khám phá lớp mới:} Mô hình cần xác định cấu trúc của các lớp chưa biết khi không có thông tin nhãn tương ứng.
+
+    \item \textbf{Quên thảm họa (Catastrophic Forgetting):} Quá trình học dữ liệu mới có thể làm suy giảm khả năng nhận diện các lớp đã học trước đó.
+
+    \item \textbf{Mất cân bằng dữ liệu:} Số lượng mẫu giữa các lớp và giữa các giai đoạn học có thể chênh lệch đáng kể.
+
+    \item \textbf{Chất lượng nhãn giả:} Các nhãn giả không chính xác có thể ảnh hưởng đến quá trình cập nhật bộ phân loại.
+
+    \item \textbf{Thiên lệch dự đoán:} Mô hình có thể có xu hướng ưu tiên các lớp đã biết hoặc phân loại sai các mẫu thuộc lớp mới.
+\end{itemize}
+
+Trong phạm vi nghiên cứu, đồ án tập trung vào thành phần phân cụm và sinh nhãn giả trong phương pháp VB-CGCD, nhằm khảo sát ảnh hưởng của cơ chế ước lượng ma trận hiệp phương sai đến quá trình khám phá lớp mới.
+
+
+\section{Trích xuất đặc trưng bằng DINO-ViT}
+
+\subsection{Vision Transformer}
+
+Vision Transformer (ViT) là kiến trúc học sâu áp dụng cơ chế Attention của Transformer vào các bài toán thị giác máy tính.
+
+Thay vì xử lý trực tiếp toàn bộ ảnh bằng các phép tích chập như trong mạng Convolutional Neural Network (CNN), ViT chia ảnh đầu vào thành các vùng nhỏ có kích thước cố định, được gọi là các patch.
+
+Các patch được chuyển đổi thành các vector biểu diễn và kết hợp với thông tin vị trí trước khi đưa vào các lớp Transformer Encoder.
+
+Thông qua cơ chế Self-Attention, mô hình có khả năng khai thác mối quan hệ giữa các vùng khác nhau trong ảnh và xây dựng biểu diễn đặc trưng ở mức toàn cục.
+
+\subsection{Phương pháp DINO}
+
+DINO (\textit{Self-Distillation with No Labels}) là phương pháp học biểu diễn tự giám sát dựa trên cơ chế chưng cất tri thức giữa hai mạng neural, được gọi là Student Network và Teacher Network.
+
+Phương pháp hướng đến việc học các biểu diễn đặc trưng có ý nghĩa từ dữ liệu hình ảnh mà không yêu cầu nhãn phân loại trong quá trình tiền huấn luyện.
+
+Trong đồ án, DINO-ViT-B/16 được sử dụng làm bộ trích xuất đặc trưng cho các ảnh lỗi ngoại quan.
+
+Quá trình trích xuất đặc trưng được biểu diễn:
+
+\begin{equation}
+    z_i = f_{\theta}(x_i)
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $x_i$ là ảnh đầu vào.
+    \item $f_{\theta}$ là mô hình trích xuất đặc trưng DINO-ViT với bộ tham số $\theta$.
+    \item $z_i \in \mathbb{R}^{768}$ là vector đặc trưng của ảnh.
+\end{itemize}
+
+Các vector đặc trưng thu được là đầu vào cho quá trình giảm chiều, phân cụm và phân loại.
+
+Việc sử dụng bộ trích xuất đặc trưng tiền huấn luyện giúp nghiên cứu tập trung vào ảnh hưởng của thành phần GMM và cơ chế ước lượng covariance, thay vì trực tiếp thiết kế lại kiến trúc trích xuất đặc trưng.
+
+
+\section{Giảm chiều đặc trưng bằng Principal Component Analysis (PCA)}
+
+\subsection{Nguyên lý của PCA}
+
+Principal Component Analysis (PCA) là phương pháp giảm chiều dữ liệu tuyến tính, thực hiện phép chiếu dữ liệu từ không gian ban đầu sang một không gian có số chiều thấp hơn thông qua các thành phần chính có phương sai lớn nhất.
+
+Giả sử tập đặc trưng đầu vào được biểu diễn bởi ma trận:
+
+\begin{equation}
+    X \in \mathbb{R}^{N \times D}
+\end{equation}
+
+Trong đó, $N$ là số lượng mẫu và $D$ là số chiều đặc trưng ban đầu.
+
+Vector trung bình của tập dữ liệu được xác định:
+
+\begin{equation}
+    \bar{x}
+    =
+    \frac{1}{N}
+    \sum_{i=1}^{N}x_i
+\end{equation}
+
+Sau khi thực hiện phép chuẩn tâm dữ liệu, ma trận hiệp phương sai mẫu được tính:
+
+\begin{equation}
+    S
+    =
+    \frac{1}{N-1}
+    X_c^T X_c
+\end{equation}
+
+với:
+
+\begin{equation}
+    X_c = X-\mathbf{1}_N\bar{x}^{T}
+\end{equation}
+
+Trong đó, $\mathbf{1}_N$ là vector cột gồm $N$ phần tử bằng 1.
+
+PCA thực hiện phân rã trị riêng:
+
+\begin{equation}
+    Sv_j = \lambda_jv_j
+\end{equation}
+
+Trong đó, $\lambda_j$ và $v_j$ lần lượt là trị riêng và vector riêng thứ $j$ của ma trận hiệp phương sai.
+
+Các vector riêng tương ứng với $d$ trị riêng lớn nhất được sử dụng để xây dựng ma trận chiếu:
+
+\begin{equation}
+    W_d=[v_1,v_2,\ldots,v_d]
+\end{equation}
+
+Dữ liệu sau khi giảm chiều được biểu diễn:
+
+\begin{equation}
+    Z = X_cW_d
+\end{equation}
+
+với:
+
+\begin{equation}
+    Z\in\mathbb{R}^{N\times d},
+    \qquad d\leq D
+\end{equation}
+
+\subsection{Vai trò của PCA trong nghiên cứu}
+
+Các vector đặc trưng đầu ra từ DINO-ViT-B/16 có số chiều ban đầu là 768.
+
+Việc sử dụng trực tiếp đặc trưng có số chiều lớn có thể làm tăng chi phí tính toán và gây khó khăn cho quá trình ước lượng ma trận hiệp phương sai, đặc biệt khi số lượng mẫu của từng lớp còn hạn chế.
+
+Do đó, trong cấu hình thực nghiệm chính, nghiên cứu sử dụng hai không gian đặc trưng:
+
+\begin{itemize}
+    \item \textbf{Không gian phân cụm:} Giảm đặc trưng từ 768 xuống 64 chiều để phục vụ quá trình phân cụm bằng GMM và SACM-GMM.
+
+    \item \textbf{Không gian phân loại:} Giảm đặc trưng từ 768 xuống 384 chiều để phục vụ bộ phân loại trong pipeline VB-CGCD.
+\end{itemize}
+
+PCA giúp giảm số lượng tham số cần ước lượng, giảm chi phí tính toán và có thể cải thiện độ ổn định số học của mô hình.
+
+Tuy nhiên, PCA cũng có thể loại bỏ một phần thông tin hữu ích đối với quá trình phân biệt lớp. Các thành phần chính có phương sai lớn không nhất thiết là những thành phần có khả năng phân biệt lớp tốt nhất.
+
+Ngoài ra, mặc dù PCA tạo ra các thành phần không tương quan trên toàn bộ tập dữ liệu được sử dụng để fit, điều này không đồng nghĩa với việc các đặc trưng trong từng thành phần Gaussian cũng hoàn toàn không tương quan.
+
+Do đó, việc nghiên cứu Full Covariance và Diagonal Covariance vẫn có ý nghĩa sau quá trình giảm chiều bằng PCA.
+
+
+\section{Mô hình hỗn hợp Gaussian (GMM)}
+
+\subsection{Khái niệm}
+
+Mô hình hỗn hợp Gaussian (\textit{Gaussian Mixture Model} -- GMM) là mô hình xác suất biểu diễn phân phối dữ liệu dưới dạng hỗn hợp của nhiều phân phối Gaussian.
+
+Khác với các phương pháp phân cụm dựa trên khoảng cách như K-means, GMM mô hình hóa mỗi thành phần thông qua các tham số xác suất, cho phép biểu diễn sự khác biệt về vị trí, mức độ phân tán và hình dạng của các cụm dữ liệu.
+
+Với $K$ thành phần Gaussian, hàm mật độ xác suất của một vector đặc trưng $x$ được xác định:
+
+\begin{equation}
+    p(x\mid\Theta)
+    =
+    \sum_{k=1}^{K}
+    \pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)
+\end{equation}
+
+Trong đó, tập hợp các tham số của mô hình là:
+
+\begin{equation}
+    \Theta
+    =
+    \{\pi_k,\mu_k,\Sigma_k\}_{k=1}^{K}
+\end{equation}
+
+Các tham số có ý nghĩa như sau:
+
+\begin{itemize}
+    \item $\pi_k$: Trọng số hỗn hợp của thành phần Gaussian thứ $k$, thỏa mãn:
+    \begin{equation}
+        \pi_k\geq 0,
+        \qquad
+        \sum_{k=1}^{K}\pi_k=1
+    \end{equation}
+
+    \item $\mu_k\in\mathbb{R}^{d}$: Vector trung bình của thành phần Gaussian thứ $k$.
+
+    \item $\Sigma_k\in\mathbb{R}^{d\times d}$: Ma trận hiệp phương sai của thành phần Gaussian thứ $k$.
+
+    \item $K$: Số lượng thành phần Gaussian.
+
+    \item $d$: Số chiều của vector đặc trưng.
+\end{itemize}
+
+\subsection{Phân phối Gaussian đa biến}
+
+Hàm mật độ xác suất của phân phối Gaussian đa biến được biểu diễn:
+
+\begin{equation}
+    \mathcal{N}(x\mid\mu_k,\Sigma_k)
+    =
+    \frac{1}
+    {(2\pi)^{d/2}|\Sigma_k|^{1/2}}
+    \exp
+    \left(
+        -\frac{1}{2}
+        (x-\mu_k)^T
+        \Sigma_k^{-1}
+        (x-\mu_k)
+    \right)
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $|\Sigma_k|$ là định thức của ma trận hiệp phương sai.
+    \item $\Sigma_k^{-1}$ là ma trận nghịch đảo của ma trận hiệp phương sai.
+    \item $\mu_k$ xác định vị trí trung tâm của phân phối.
+    \item $\Sigma_k$ xác định mức độ phân tán và cấu trúc hiệp phương sai của phân phối.
+\end{itemize}
+
+Biểu thức:
+
+\begin{equation}
+    D_M^2(x,\mu_k)
+    =
+    (x-\mu_k)^T
+    \Sigma_k^{-1}
+    (x-\mu_k)
+\end{equation}
+
+được gọi là bình phương khoảng cách Mahalanobis.
+
+Khác với khoảng cách Euclidean, khoảng cách Mahalanobis xem xét sự khác biệt về phương sai và hiệp phương sai giữa các chiều đặc trưng.
+
+Do đó, ma trận hiệp phương sai ảnh hưởng trực tiếp đến cách mô hình xác định mức độ phù hợp của một mẫu dữ liệu đối với từng thành phần Gaussian.
+
+\subsection{Vai trò của GMM trong VB-CGCD}
+
+Trong pipeline VB-CGCD được nghiên cứu, GMM được sử dụng để phân cụm các vector đặc trưng và hỗ trợ quá trình sinh nhãn giả cho dữ liệu thuộc các lớp mới.
+
+Thay vì chỉ sử dụng khoảng cách đến tâm cụm, GMM khai thác thông tin xác suất để xác định mức độ thuộc về của mỗi mẫu đối với từng thành phần Gaussian.
+
+Chất lượng của quá trình phân cụm phụ thuộc vào chất lượng biểu diễn đặc trưng, điều kiện khởi tạo và độ chính xác của các tham số được ước lượng.
+
+Trong đó, việc ước lượng ma trận hiệp phương sai là thành phần được tập trung khảo sát và cải tiến trong đồ án.
+
+
+\section{Thuật toán Expectation--Maximization (EM)}
+
+Expectation--Maximization (EM) là thuật toán lặp thường được sử dụng để ước lượng tham số của các mô hình xác suất có biến ẩn, trong đó có Gaussian Mixture Model.
+
+Đối với GMM, biến ẩn biểu diễn thành phần Gaussian mà một mẫu dữ liệu thuộc về.
+
+Mục tiêu của quá trình ước lượng tham số là cực đại hóa hàm log-likelihood:
+
+\begin{equation}
+    \mathcal{L}(\Theta)
+    =
+    \sum_{i=1}^{N}
+    \log
+    \left(
+        \sum_{k=1}^{K}
+        \pi_k
+        \mathcal{N}(x_i\mid\mu_k,\Sigma_k)
+    \right)
+\end{equation}
+
+Thuật toán EM thực hiện hai bước luân phiên là Expectation (E-step) và Maximization (M-step).
+
+\subsection{Bước Expectation (E-step)}
+
+Tại bước E, thuật toán tính xác suất hậu nghiệm mà mẫu $x_i$ thuộc thành phần Gaussian thứ $k$, được gọi là responsibility:
+
+\begin{equation}
+    r_{ik}
+    =
+    \frac{
+        \pi_k\mathcal{N}(x_i\mid\mu_k,\Sigma_k)
+    }{
+        \displaystyle\sum_{j=1}^{K}
+        \pi_j\mathcal{N}(x_i\mid\mu_j,\Sigma_j)
+    }
+\end{equation}
+
+Các giá trị responsibility thỏa mãn:
+
+\begin{equation}
+    0\leq r_{ik}\leq 1
+\end{equation}
+
+và:
+
+\begin{equation}
+    \sum_{k=1}^{K}r_{ik}=1
+\end{equation}
+
+Giá trị $r_{ik}$ biểu diễn mức độ thuộc về của mẫu dữ liệu $x_i$ đối với thành phần Gaussian thứ $k$.
+
+Thay vì gán cứng mỗi mẫu vào một cụm, GMM cho phép một mẫu có mức độ thuộc về khác nhau đối với nhiều cụm thông qua các giá trị responsibility.
+
+\subsection{Bước Maximization (M-step)}
+
+Dựa trên các giá trị responsibility thu được từ bước E, thuật toán cập nhật tham số của từng thành phần Gaussian.
+
+\textbf{Số mẫu hỗ trợ của thành phần Gaussian:}
+
+\begin{equation}
+    N_k
+    =
+    \sum_{i=1}^{N}r_{ik}
+    \label{eq:gmm_support}
+\end{equation}
+
+Đại lượng $N_k$ biểu diễn tổng lượng dữ liệu hỗ trợ cho thành phần Gaussian thứ $k$ theo trọng số responsibility.
+
+Trong nghiên cứu, đại lượng này được sử dụng làm số mẫu hiệu dụng theo nghĩa tổng responsibility, hay còn gọi là soft support của thành phần Gaussian.
+
+\textbf{Cập nhật trọng số hỗn hợp:}
+
+\begin{equation}
+    \pi_k
+    =
+    \frac{N_k}{N}
+\end{equation}
+
+\textbf{Cập nhật vector trung bình:}
+
+\begin{equation}
+    \mu_k
+    =
+    \frac{1}{N_k}
+    \sum_{i=1}^{N}r_{ik}x_i
+\end{equation}
+
+\textbf{Cập nhật ma trận hiệp phương sai:}
+
+\begin{equation}
+    S_k
+    =
+    \frac{1}{N_k}
+    \sum_{i=1}^{N}
+    r_{ik}
+    (x_i-\mu_k)
+    (x_i-\mu_k)^T
+    \label{eq:weighted_covariance}
+\end{equation}
+
+Trong GMM sử dụng Full Covariance tiêu chuẩn, ma trận hiệp phương sai được cập nhật theo:
+
+\begin{equation}
+    \Sigma_k=S_k
+\end{equation}
+
+Các công thức trên được xác định khi $N_k>0$.
+
+Trong trường hợp một thành phần Gaussian có số mẫu hỗ trợ quá nhỏ, quá trình cập nhật các tham số có thể thiếu ổn định. Khi đó, cần sử dụng cơ chế regularization hoặc xử lý các thành phần có trọng số quá nhỏ.
+
+\subsection{Điều kiện dừng và hội tụ}
+
+Hai bước E-step và M-step được thực hiện luân phiên cho đến khi thuật toán đạt điều kiện dừng.
+
+Một điều kiện dừng phổ biến dựa trên sự thay đổi của hàm log-likelihood giữa hai vòng lặp liên tiếp:
+
+\begin{equation}
+    \left|
+        \mathcal{L}^{(m+1)}
+        -
+        \mathcal{L}^{(m)}
+    \right|
+    <\delta
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $m$ là chỉ số vòng lặp.
+    \item $\delta$ là ngưỡng hội tụ.
+    \item $\mathcal{L}^{(m)}$ là giá trị log-likelihood tại vòng lặp thứ $m$.
+\end{itemize}
+
+Thuật toán cũng có thể dừng khi đạt số vòng lặp tối đa được thiết lập trước.
+
+Đối với EM tiêu chuẩn, khi các bước E-step và M-step được thực hiện chính xác và các tham số được xác định hợp lệ, hàm log-likelihood không giảm sau mỗi vòng lặp.
+
+Tuy nhiên, tính chất này không đồng nghĩa với việc thuật toán luôn tìm được nghiệm tối ưu toàn cục. Kết quả của EM có thể phụ thuộc vào điều kiện khởi tạo.
+
+Ngoài ra, khi bước cập nhật covariance được thay đổi bằng một quy tắc shrinkage, tính đơn điệu của log-likelihood trong EM tiêu chuẩn không mặc nhiên được bảo toàn.
+
+Do đó, đối với SACM-GMM, tính ổn định và hành vi hội tụ cần được xem xét thông qua thực nghiệm hoặc phân tích hàm mục tiêu tương ứng.
+
+
+\section{Ma trận hiệp phương sai trong GMM}
+
+\subsection{Ý nghĩa của ma trận hiệp phương sai}
+
+Ma trận hiệp phương sai (\textit{Covariance Matrix}) mô tả mức độ phân tán của dữ liệu và mối quan hệ tuyến tính giữa các chiều đặc trưng.
+
+Đối với thành phần Gaussian thứ $k$, ma trận hiệp phương sai có dạng:
+
+\begin{equation}
+    \Sigma_k
+    =
+    \begin{bmatrix}
+        \sigma_{11} & \sigma_{12} & \cdots & \sigma_{1d}\\
+        \sigma_{21} & \sigma_{22} & \cdots & \sigma_{2d}\\
+        \vdots & \vdots & \ddots & \vdots\\
+        \sigma_{d1} & \sigma_{d2} & \cdots & \sigma_{dd}
+    \end{bmatrix}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item Các phần tử trên đường chéo chính $\sigma_{jj}$ biểu diễn phương sai của từng chiều đặc trưng.
+
+    \item Các phần tử ngoài đường chéo $\sigma_{ij}$, với $i\neq j$, biểu diễn hiệp phương sai giữa hai chiều đặc trưng.
+\end{itemize}
+
+Hệ số tương quan giữa hai chiều đặc trưng được xác định:
+
+\begin{equation}
+    \rho_{ij}
+    =
+    \frac{\sigma_{ij}}
+    {\sqrt{\sigma_{ii}\sigma_{jj}}}
+\end{equation}
+
+với điều kiện các phương sai tương ứng khác 0.
+
+Trong GMM, cấu trúc của ma trận hiệp phương sai ảnh hưởng đến hình dạng của các thành phần Gaussian và ranh giới phân cụm trong không gian đặc trưng.
+
+\subsection{Full Covariance}
+
+Ma trận hiệp phương sai đầy đủ (\textit{Full Covariance}) giữ lại cả các phần tử trên đường chéo và ngoài đường chéo:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{full}}
+    =
+    S_k
+\end{equation}
+
+Do ma trận hiệp phương sai có tính đối xứng, số lượng tham số độc lập cần ước lượng là:
+
+\begin{equation}
+    P_{\mathrm{full}}
+    =
+    \frac{d(d+1)}{2}
+\end{equation}
+
+Full Covariance cho phép mô hình biểu diễn các cụm dữ liệu có hình dạng và hướng phân bố khác nhau.
+
+Tuy nhiên, khi số chiều đặc trưng lớn hoặc số mẫu hỗ trợ còn hạn chế, việc ước lượng số lượng lớn tham số có thể dẫn đến covariance thiếu ổn định, tính điều kiện kém hoặc suy biến.
+
+\subsection{Diagonal Covariance}
+
+Ma trận hiệp phương sai đường chéo (\textit{Diagonal Covariance}) chỉ giữ lại phương sai của từng chiều đặc trưng:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{diag}}
+    =
+    \operatorname{diag}(S_k)
+\end{equation}
+
+Trong đó, toán tử $\operatorname{diag}(\cdot)$ được sử dụng để tạo ma trận đường chéo bằng cách giữ các phần tử trên đường chéo chính và đặt các phần tử còn lại bằng 0.
+
+Ma trận được biểu diễn:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{diag}}
+    =
+    \begin{bmatrix}
+        \sigma_{11} & 0 & \cdots & 0\\
+        0 & \sigma_{22} & \cdots & 0\\
+        \vdots & \vdots & \ddots & \vdots\\
+        0 & 0 & \cdots & \sigma_{dd}
+    \end{bmatrix}
+\end{equation}
+
+Số lượng tham số cần ước lượng là:
+
+\begin{equation}
+    P_{\mathrm{diag}}=d
+\end{equation}
+
+Diagonal Covariance giúp giảm số lượng tham số và chi phí tính toán, nhưng không mô hình hóa được hiệp phương sai giữa các chiều đặc trưng khác nhau.
+
+\subsection{So sánh độ phức tạp của hai dạng covariance}
+
+Số lượng tham số của Full Covariance tăng theo bậc hai của số chiều đặc trưng, trong khi số lượng tham số của Diagonal Covariance tăng tuyến tính.
+
+Bảng~\ref{tab:covariance_parameters} minh họa số lượng tham số covariance cần ước lượng cho mỗi thành phần Gaussian.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Số lượng tham số covariance theo số chiều đặc trưng}
+    \label{tab:covariance_parameters}
+    \begin{tabular}{|c|r|r|}
+        \hline
+        \textbf{Số chiều $d$}
+        &
+        \textbf{Full}
+        &
+        \textbf{Diagonal}
+        \\
+        \hline
+        64  & 2\,080   & 64  \\
+        384 & 73\,920  & 384 \\
+        768 & 295\,296 & 768 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Kết quả cho thấy việc giảm số chiều đặc trưng từ 768 xuống 64 giúp giảm đáng kể số lượng tham số của Full Covariance.
+
+Tuy nhiên, ngay cả trong không gian 64 chiều, Full Covariance vẫn cần ước lượng 2\,080 tham số cho mỗi thành phần Gaussian, trong khi Diagonal Covariance chỉ cần 64 tham số.
+
+Do đó, việc lựa chọn cấu trúc covariance phù hợp cần xem xét đồng thời lượng dữ liệu hỗ trợ, số chiều đặc trưng và đặc điểm phân phối của từng cụm.
+
+\subsection{Ảnh hưởng của số mẫu hỗ trợ đến covariance}
+
+Trong quá trình cập nhật covariance của GMM, mỗi thành phần Gaussian nhận lượng dữ liệu hỗ trợ khác nhau thông qua các giá trị responsibility.
+
+Đại lượng:
+
+\begin{equation}
+    N_k=\sum_{i=1}^{N}r_{ik}
+\end{equation}
+
+được sử dụng để biểu diễn lượng dữ liệu hỗ trợ của thành phần Gaussian thứ $k$.
+
+Một đại lượng có thể được sử dụng để mô tả mối quan hệ giữa lượng dữ liệu hỗ trợ và độ phức tạp của không gian đặc trưng là:
+
+\begin{equation}
+    s_k=\frac{N_k}{d}
+    \label{eq:support_ratio}
+\end{equation}
+
+Trong đó, $s_k$ biểu diễn tỷ lệ support trên mỗi chiều đặc trưng.
+
+Khi $s_k$ nhỏ, việc ước lượng đầy đủ các mối quan hệ hiệp phương sai có thể gặp nhiều khó khăn hơn.
+
+Ngược lại, khi $s_k$ lớn, thành phần Gaussian có nhiều dữ liệu hỗ trợ hơn xét tương đối theo số chiều đặc trưng.
+
+Tuy nhiên, $N_k$ và $s_k$ không phản ánh đầy đủ độ ổn định của covariance. Quá trình ước lượng còn phụ thuộc vào sự phân bố responsibility, cấu trúc dữ liệu, mức độ nhiễu và sự phụ thuộc giữa các mẫu.
+
+Do đó, tỷ lệ support được xem là một đại lượng tham khảo để xây dựng quy tắc thích ứng, thay vì một tiêu chí bảo đảm độ chính xác của covariance.
+
+Đây là cơ sở để nghiên cứu cơ chế điều chỉnh covariance theo lượng dữ liệu hỗ trợ của từng thành phần Gaussian.
+
+
+\section{Kỹ thuật Covariance Shrinkage}
+
+\subsection{Nguyên lý Linear Covariance Shrinkage}
+
+Covariance Shrinkage là kỹ thuật kết hợp ma trận hiệp phương sai mẫu với một ma trận mục tiêu có cấu trúc đơn giản hơn nhằm cải thiện độ ổn định của quá trình ước lượng.
+
+Dạng tổng quát của Linear Covariance Shrinkage được biểu diễn:
+
+\begin{equation}
+    \widehat{\Sigma}
+    =
+    (1-\lambda)S+\lambda T
+    \label{eq:shrinkage_general}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $S$ là ma trận hiệp phương sai mẫu.
+    \item $T$ là ma trận hiệp phương sai mục tiêu.
+    \item $\lambda\in[0,1]$ là cường độ shrinkage về phía ma trận mục tiêu.
+\end{itemize}
+
+Khi $\lambda=0$, bộ ước lượng giữ nguyên covariance mẫu:
+
+\begin{equation}
+    \widehat{\Sigma}=S
+\end{equation}
+
+Khi $\lambda=1$, bộ ước lượng sử dụng hoàn toàn ma trận mục tiêu:
+
+\begin{equation}
+    \widehat{\Sigma}=T
+\end{equation}
+
+Với các giá trị trung gian của $\lambda$, ma trận hiệp phương sai được xác định bằng tổ hợp tuyến tính của hai ma trận.
+
+\subsection{Sự cân bằng giữa sai lệch và phương sai ước lượng}
+
+Covariance Shrinkage có thể được giải thích thông qua sự cân bằng giữa sai lệch (Bias) và phương sai của bộ ước lượng (Variance).
+
+Ma trận hiệp phương sai mẫu có khả năng phản ánh cấu trúc dữ liệu thực nghiệm, nhưng có thể có phương sai ước lượng lớn khi dữ liệu hỗ trợ còn hạn chế.
+
+Ngược lại, ma trận mục tiêu có cấu trúc đơn giản hơn thường cần ít thông tin để ước lượng, nhưng có thể tạo ra sai lệch do không biểu diễn đầy đủ cấu trúc covariance thực tế.
+
+Bằng cách kết hợp hai ma trận, shrinkage hướng đến việc chấp nhận một mức sai lệch nhất định để giảm phương sai ước lượng và cải thiện độ ổn định tổng thể.
+
+Mức độ shrinkage phù hợp phụ thuộc vào đặc điểm của dữ liệu và mục tiêu sử dụng bộ ước lượng.
+
+\subsection{Shrinkage với ma trận mục tiêu đường chéo}
+
+Trong trường hợp ma trận mục tiêu được lựa chọn là ma trận đường chéo của covariance mẫu:
+
+\begin{equation}
+    T=\operatorname{diag}(S)
+\end{equation}
+
+Công thức shrinkage trở thành:
+
+\begin{equation}
+    \widehat{\Sigma}
+    =
+    (1-\lambda)S
+    +
+    \lambda\operatorname{diag}(S)
+\end{equation}
+
+Khi đó, các phần tử trên đường chéo được giữ nguyên:
+
+\begin{equation}
+    \widehat{\sigma}_{ii}
+    =
+    \sigma_{ii}
+\end{equation}
+
+Trong khi các phần tử ngoài đường chéo được điều chỉnh:
+
+\begin{equation}
+    \widehat{\sigma}_{ij}
+    =
+    (1-\lambda)\sigma_{ij},
+    \qquad i\neq j
+\end{equation}
+
+Cơ chế này cho phép giảm mức độ sử dụng thông tin hiệp phương sai giữa các chiều đặc trưng mà vẫn duy trì phương sai riêng của từng chiều.
+
+\subsection{Regularization và ổn định số học}
+
+Trong quá trình tính toán mật độ Gaussian, ma trận hiệp phương sai cần có khả năng nghịch đảo và thỏa mãn điều kiện xác định dương.
+
+Để cải thiện độ ổn định số học, một kỹ thuật phổ biến là bổ sung thành phần regularization dạng đường chéo:
+
+\begin{equation}
+    \Sigma_{\mathrm{reg}}
+    =
+    \widehat{\Sigma}+\epsilon I
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $\epsilon>0$ là một hằng số dương.
+    \item $I$ là ma trận đơn vị có kích thước tương ứng.
+\end{itemize}
+
+Nếu $\widehat{\Sigma}$ là ma trận đối xứng bán xác định dương, việc bổ sung $\epsilon I$ sẽ làm cho ma trận trở thành xác định dương trong điều kiện tính toán chính xác.
+
+Kỹ thuật này thường được gọi là diagonal regularization hoặc jitter regularization.
+
+Cần phân biệt hai cơ chế:
+
+\begin{itemize}
+    \item \textbf{Covariance Shrinkage:} Điều chỉnh cấu trúc covariance bằng cách kết hợp covariance mẫu với ma trận mục tiêu.
+
+    \item \textbf{Jitter Regularization:} Bổ sung một lượng nhỏ vào các phần tử đường chéo nhằm cải thiện khả năng nghịch đảo và độ ổn định số học.
+\end{itemize}
+
+\subsection{Cơ sở xây dựng phương pháp SACM-GMM}
+
+Trong nghiên cứu, nguyên lý Linear Covariance Shrinkage được áp dụng riêng cho từng thành phần Gaussian.
+
+Để thuận tiện trong việc diễn giải mức độ giữ lại Full Covariance, nghiên cứu sử dụng hệ số:
+
+\begin{equation}
+    \alpha_k=1-\lambda_k
+\end{equation}
+
+Công thức covariance thích ứng có dạng tổng quát:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+    +
+    \epsilon I
+    \label{eq:sacm_general}
+\end{equation}
+
+Trong đó, $\alpha_k\in[0,1]$ biểu diễn trọng số giữ lại thông tin từ Full Covariance.
+
+Khi $\alpha_k$ tiến gần 1, ma trận hiệp phương sai giữ lại nhiều thông tin hiệp phương sai giữa các chiều đặc trưng.
+
+Ngược lại, khi $\alpha_k$ tiến gần 0, ma trận hiệp phương sai tiến gần hơn đến cấu trúc Diagonal Covariance.
+
+Việc xác định hệ số $\alpha_k$ dựa trên lượng dữ liệu hỗ trợ của từng thành phần Gaussian là nội dung trọng tâm của phương pháp SACM-GMM, được trình bày chi tiết trong chương phương pháp đề xuất.
+
+
+\section{Sinh nhãn giả và Hungarian Matching}
+
+\subsection{Sinh nhãn giả từ GMM}
+
+Nhãn giả (\textit{Pseudo-label}) là nhãn được tạo ra từ kết quả dự đoán hoặc phân cụm của mô hình đối với những mẫu dữ liệu chưa có nhãn thật.
+
+Sau khi hoàn thành quá trình ước lượng tham số của GMM, mỗi mẫu dữ liệu có một tập hợp các giá trị responsibility tương ứng với các thành phần Gaussian.
+
+Nhãn cụm được xác định bằng cách lựa chọn thành phần có xác suất hậu nghiệm lớn nhất:
+
+\begin{equation}
+    \hat{c}_i
+    =
+    \arg\max_{k\in\{1,\ldots,K\}}
+    r_{ik}
+\end{equation}
+
+Trong đó, $\hat{c}_i$ là chỉ số cụm được dự đoán cho mẫu $x_i$.
+
+Các chỉ số cụm có thể được sử dụng làm cơ sở để xây dựng nhãn giả phục vụ quá trình cập nhật bộ phân loại.
+
+Tuy nhiên, chỉ số cụm do thuật toán phân cụm tạo ra không nhất thiết tương ứng trực tiếp với mã nhãn của các lớp trong tập dữ liệu.
+
+\subsection{Ảnh hưởng của chất lượng nhãn giả}
+
+Chất lượng nhãn giả có thể ảnh hưởng đáng kể đến quá trình học từ dữ liệu không nhãn.
+
+Khi các mẫu thuộc cùng một lớp được phân nhóm chính xác, nhãn giả có thể cung cấp tín hiệu huấn luyện phù hợp cho bộ phân loại.
+
+Ngược lại, nếu các mẫu bị phân vào những cụm không phù hợp, mô hình có thể học từ thông tin giám sát sai lệch.
+
+Tuy nhiên, hiệu quả phân loại cuối cùng không chỉ phụ thuộc vào chất lượng nhãn giả mà còn chịu ảnh hưởng bởi nhiều thành phần khác, bao gồm:
+
+\begin{itemize}
+    \item Chất lượng biểu diễn đặc trưng.
+    \item Cơ chế lựa chọn mẫu dữ liệu.
+    \item Sự phân bố của các lớp cũ và lớp mới.
+    \item Phương pháp cập nhật tham số của bộ phân loại.
+    \item Cơ chế duy trì kiến thức đã học.
+    \item Điều kiện khởi tạo và tối ưu hóa.
+\end{itemize}
+
+Do đó, việc cải thiện chất lượng phân cụm không bảo đảm rằng độ chính xác của toàn bộ pipeline sẽ luôn được cải thiện tương ứng.
+
+\subsection{Thuật toán Hungarian Matching}
+
+Trong bài toán phân cụm, chỉ số của các cụm được xác định một cách tùy ý và có thể khác với mã nhãn thật của các lớp.
+
+Để đánh giá mức độ tương ứng giữa kết quả phân cụm và nhãn thật, thuật toán Hungarian Matching có thể được sử dụng để tìm ánh xạ tối ưu giữa chỉ số cụm và chỉ số lớp.
+
+Giả sử ma trận đối sánh được xác định:
+
+\begin{equation}
+    M_{kj}
+    =
+    \sum_{i=1}^{N}
+    \mathbf{1}
+    (\hat{c}_i=k,\;y_i=j)
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $M_{kj}$ là số mẫu được gán vào cụm $k$ và có nhãn thật là $j$.
+    \item $\hat{c}_i$ là nhãn cụm của mẫu thứ $i$.
+    \item $y_i$ là nhãn thật của mẫu thứ $i$.
+    \item $\mathbf{1}(\cdot)$ là hàm chỉ thị.
+\end{itemize}
+
+Trong trường hợp số cụm bằng số lớp, bài toán đối sánh được biểu diễn:
+
+\begin{equation}
+    \phi^{*}
+    =
+    \arg\max_{\phi}
+    \sum_{k=1}^{K}
+    M_{k,\phi(k)}
+\end{equation}
+
+Trong đó, $\phi$ là ánh xạ song ánh giữa các chỉ số cụm và các nhãn lớp.
+
+Thuật toán Hungarian Matching được sử dụng để giải bài toán gán tối ưu trên ma trận đối sánh.
+
+\subsection{Phân biệt đối sánh trong đánh giá và huấn luyện}
+
+Trong bài toán khám phá lớp mới, việc sử dụng nhãn thật để đánh giá kết quả phân cụm sau khi mô hình đã hoàn thành quá trình huấn luyện là một cách đánh giá phổ biến.
+
+Tuy nhiên, cần phân biệt việc sử dụng Hungarian Matching cho mục đích đánh giá với việc sử dụng nhãn thật trong quá trình tạo hoặc điều chỉnh nhãn giả phục vụ huấn luyện.
+
+Nếu nhãn thật của các lớp mới được sử dụng để xác định nhãn giả trong quá trình cập nhật bộ phân loại, quá trình huấn luyện đã tiếp nhận thông tin giám sát từ các lớp mới.
+
+Trong trường hợp này, kết quả không còn đại diện đầy đủ cho một giao thức khám phá lớp mới hoàn toàn không sử dụng nhãn novel trong quá trình huấn luyện.
+
+Vì vậy, khi triển khai và đánh giá SACM-GMM trong pipeline VB-CGCD, nghiên cứu cần xem xét rõ phạm vi sử dụng nhãn thật và cơ chế đối sánh của mã nguồn thực nghiệm.
+
+
+\section{Các chỉ số đánh giá chất lượng phân cụm}
+
+Nghiên cứu sử dụng ba chỉ số chính để đánh giá chất lượng phân cụm, bao gồm Clustering Accuracy (ACC), Normalized Mutual Information (NMI) và Adjusted Rand Index (ARI).
+
+\subsection{Clustering Accuracy (ACC)}
+
+Clustering Accuracy đo tỷ lệ mẫu được phân cụm chính xác sau khi căn chỉnh chỉ số cụm với nhãn thật bằng một ánh xạ tối ưu.
+
+Chỉ số được xác định:
+
+\begin{equation}
+    ACC
+    =
+    \frac{1}{N}
+    \max_{\phi}
+    \sum_{i=1}^{N}
+    \mathbf{1}
+    \left(
+        y_i=\phi(\hat{c}_i)
+    \right)
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $N$ là số mẫu được đánh giá.
+    \item $y_i$ là nhãn thật của mẫu thứ $i$.
+    \item $\hat{c}_i$ là chỉ số cụm được dự đoán.
+    \item $\phi$ là ánh xạ đối sánh giữa chỉ số cụm và nhãn lớp.
+\end{itemize}
+
+Trong trường hợp số lượng cụm bằng số lượng lớp, ánh xạ tối ưu có thể được tìm bằng thuật toán Hungarian Matching.
+
+ACC có giá trị trong khoảng $[0,1]$ và thường được biểu diễn dưới dạng phần trăm:
+
+\begin{equation}
+    ACC_{\%}=ACC\times100
+\end{equation}
+
+ACC càng cao cho thấy tỷ lệ mẫu được phân nhóm phù hợp với nhãn thật càng lớn sau khi thực hiện đối sánh.
+
+\subsection{Normalized Mutual Information (NMI)}
+
+Normalized Mutual Information đánh giá mức độ thông tin chung giữa hai cách phân nhóm dữ liệu.
+
+Theo phương pháp chuẩn hóa bằng trung bình cộng entropy, NMI được xác định:
+
+\begin{equation}
+    NMI(Y,\hat{Y})
+    =
+    \frac{
+        2I(Y;\hat{Y})
+    }{
+        H(Y)+H(\hat{Y})
+    }
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $Y$ là tập nhãn thật.
+    \item $\hat{Y}$ là tập nhãn phân cụm dự đoán.
+    \item $I(Y;\hat{Y})$ là thông tin tương hỗ giữa hai cách phân nhóm.
+    \item $H(Y)$ và $H(\hat{Y})$ là entropy tương ứng.
+\end{itemize}
+
+NMI có giá trị trong khoảng $[0,1]$.
+
+Giá trị NMI càng gần 1 cho thấy hai cách phân nhóm càng tương đồng về cấu trúc thông tin.
+
+Khác với ACC, NMI không yêu cầu thực hiện ánh xạ trực tiếp giữa chỉ số cụm và nhãn lớp.
+
+\subsection{Adjusted Rand Index (ARI)}
+
+Adjusted Rand Index đánh giá sự nhất quán giữa hai cách phân nhóm dựa trên các cặp mẫu, đồng thời hiệu chỉnh mức độ tương đồng có thể xuất hiện do ngẫu nhiên.
+
+Chỉ số được xác định:
+
+\begin{equation}
+    ARI
+    =
+    \frac{
+        RI-\mathbb{E}[RI]
+    }{
+        1-\mathbb{E}[RI]
+    }
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $RI$ là Rand Index.
+    \item $\mathbb{E}[RI]$ là giá trị kỳ vọng của Rand Index dưới mô hình phân nhóm ngẫu nhiên tương ứng.
+\end{itemize}
+
+Ý nghĩa của ARI được diễn giải như sau:
+
+\begin{itemize}
+    \item $ARI=1$: Hai cách phân nhóm hoàn toàn tương đồng.
+    \item $ARI\approx0$: Mức độ tương đồng gần với kết quả ngẫu nhiên.
+    \item $ARI<0$: Mức độ tương đồng thấp hơn mức kỳ vọng ngẫu nhiên.
+\end{itemize}
+
+ARI không phụ thuộc vào cách đánh số các cụm và không yêu cầu đối sánh nhãn trước khi tính toán.
+
+\subsection{Ý nghĩa của việc kết hợp các chỉ số}
+
+Ba chỉ số ACC, NMI và ARI cung cấp những góc nhìn khác nhau về chất lượng phân cụm.
+
+ACC tập trung vào tỷ lệ mẫu được phân nhóm chính xác sau đối sánh.
+
+NMI đánh giá lượng thông tin chung giữa hai cách phân nhóm.
+
+ARI đánh giá sự nhất quán trong quan hệ giữa các cặp mẫu, đồng thời hiệu chỉnh yếu tố ngẫu nhiên.
+
+Việc kết hợp các chỉ số giúp nghiên cứu đánh giá toàn diện hơn ảnh hưởng của các dạng covariance đến chất lượng phân cụm, thay vì chỉ dựa trên một tiêu chí duy nhất.
+
+
+\section{Các chỉ số đánh giá học liên tục End-to-End}
+
+Bên cạnh việc đánh giá chất lượng phân cụm độc lập, nghiên cứu đánh giá hiệu quả của toàn bộ pipeline VB-CGCD sau khi tích hợp SACM-GMM.
+
+Bốn chỉ số chính được sử dụng bao gồm All Accuracy, Old Accuracy, Novel Accuracy và S0 Accuracy.
+
+\subsection{All Accuracy}
+
+All Accuracy đo độ chính xác phân loại trên toàn bộ các lớp đã xuất hiện tính đến giai đoạn hiện tại.
+
+\begin{equation}
+    ACC_{\mathrm{all}}^{t}
+    =
+    \frac{1}{|\mathcal{D}_{all}^{t}|}
+    \sum_{(x_i,y_i)\in\mathcal{D}_{all}^{t}}
+    \mathbf{1}
+    (\hat{y}_i=y_i)
+\end{equation}
+
+Trong đó, $\mathcal{D}_{all}^{t}$ là tập dữ liệu kiểm tra của tất cả các lớp đã xuất hiện tính đến giai đoạn $t$.
+
+Chỉ số này phản ánh hiệu quả phân loại tổng thể của mô hình.
+
+\subsection{Old Accuracy}
+
+Old Accuracy đo độ chính xác của mô hình trên các lớp đã được học trước giai đoạn hiện tại:
+
+\begin{equation}
+    ACC_{\mathrm{old}}^{t}
+    =
+    \frac{1}{|\mathcal{D}_{old}^{t}|}
+    \sum_{(x_i,y_i)\in\mathcal{D}_{old}^{t}}
+    \mathbf{1}
+    (\hat{y}_i=y_i)
+\end{equation}
+
+Chỉ số này cung cấp thông tin về khả năng duy trì kiến thức của mô hình sau khi tiếp nhận dữ liệu mới.
+
+\subsection{Novel Accuracy}
+
+Novel Accuracy đo độ chính xác phân loại trên các lớp mới được bổ sung tại giai đoạn hiện tại:
+
+\begin{equation}
+    ACC_{\mathrm{novel}}^{t}
+    =
+    \frac{1}{|\mathcal{D}_{novel}^{t}|}
+    \sum_{(x_i,y_i)\in\mathcal{D}_{novel}^{t}}
+    \mathbf{1}
+    (\hat{y}_i=y_i)
+\end{equation}
+
+Chỉ số này phản ánh khả năng học và nhận diện các lớp mới của mô hình.
+
+Tại giai đoạn ban đầu, khi chưa có quá trình bổ sung lớp mới, Novel Accuracy theo nghĩa học tăng dần không được sử dụng để đánh giá sự thích nghi với lớp mới.
+
+\subsection{S0 Accuracy}
+
+S0 Accuracy đo độ chính xác của mô hình trên tập kiểm tra thuộc các lớp được học tại giai đoạn ban đầu:
+
+\begin{equation}
+    ACC_{S0}^{t}
+    =
+    \frac{1}{|\mathcal{D}_{test}^{0}|}
+    \sum_{(x_i,y_i)\in\mathcal{D}_{test}^{0}}
+    \mathbf{1}
+    (\hat{y}_i^{t}=y_i)
+\end{equation}
+
+Trong đó, $\hat{y}_i^{t}$ là kết quả dự đoán của mô hình tại giai đoạn $t$ đối với mẫu thuộc tập kiểm tra ban đầu.
+
+Khác với Old Accuracy, tập lớp được sử dụng để tính S0 Accuracy không thay đổi qua các giai đoạn.
+
+Do đó, S0 Accuracy hỗ trợ theo dõi khả năng duy trì kiến thức ban đầu và mức độ suy giảm độ chính xác trong suốt quá trình học tăng dần.
+
+\subsection{Mối quan hệ giữa All, Old và Novel Accuracy}
+
+Tại các giai đoạn $t>0$, nếu tập kiểm tra tổng thể được chia thành hai tập không giao nhau gồm lớp cũ và lớp mới, All Accuracy có thể được biểu diễn:
+
+\begin{equation}
+    ACC_{\mathrm{all}}^{t}
+    =
+    \frac{
+        N_{\mathrm{old}}^{t}ACC_{\mathrm{old}}^{t}
+        +
+        N_{\mathrm{novel}}^{t}ACC_{\mathrm{novel}}^{t}
+    }{
+        N_{\mathrm{old}}^{t}
+        +
+        N_{\mathrm{novel}}^{t}
+    }
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $N_{\mathrm{old}}^{t}$ là số mẫu kiểm tra thuộc các lớp cũ.
+    \item $N_{\mathrm{novel}}^{t}$ là số mẫu kiểm tra thuộc các lớp mới.
+\end{itemize}
+
+Công thức cho thấy All Accuracy là trung bình có trọng số theo số lượng mẫu, không phải trung bình cộng đơn giản giữa Old Accuracy và Novel Accuracy.
+
+Trong trường hợp số lượng mẫu thuộc lớp cũ lớn hơn đáng kể so với lớp mới, All Accuracy có thể vẫn duy trì ở mức cao ngay cả khi Novel Accuracy còn thấp.
+
+Do đó, việc đánh giá đồng thời cả bốn chỉ số là cần thiết để phân tích đầy đủ khả năng học lớp mới và duy trì kiến thức của mô hình.
+
+
+\section{Đánh giá độ ổn định của kết quả thực nghiệm}
+
+\subsection{Ảnh hưởng của điều kiện khởi tạo}
+
+Các thuật toán phân cụm và phương pháp tối ưu hóa có thể chịu ảnh hưởng bởi các yếu tố ngẫu nhiên trong quá trình khởi tạo và huấn luyện.
+
+Đối với GMM, sự thay đổi của các tham số khởi tạo có thể dẫn đến những nghiệm khác nhau do thuật toán EM không bảo đảm tìm được nghiệm tối ưu toàn cục.
+
+Ngoài ra, kết quả của toàn bộ pipeline học liên tục còn có thể chịu ảnh hưởng bởi thứ tự dữ liệu, quá trình lấy mẫu và cơ chế tối ưu hóa bộ phân loại.
+
+Vì vậy, việc đánh giá phương pháp trên một giá trị random seed duy nhất chưa đủ để phản ánh mức độ ổn định của kết quả.
+
+\subsection{Giá trị trung bình và độ lệch chuẩn}
+
+Giả sử một phương pháp được thực nghiệm qua $R$ lần chạy với các giá trị random seed khác nhau.
+
+Gọi $a_r$ là giá trị Accuracy thu được tại lần thực nghiệm thứ $r$.
+
+Giá trị trung bình được xác định:
+
+\begin{equation}
+    \bar{a}
+    =
+    \frac{1}{R}
+    \sum_{r=1}^{R}a_r
+\end{equation}
+
+Độ lệch chuẩn mẫu được xác định:
+
+\begin{equation}
+    s
+    =
+    \sqrt{
+        \frac{1}{R-1}
+        \sum_{r=1}^{R}
+        (a_r-\bar{a})^2
+    }
+\end{equation}
+
+với điều kiện $R>1$.
+
+Kết quả thực nghiệm có thể được trình bày dưới dạng:
+
+\begin{equation}
+    \bar{a}\pm s
+\end{equation}
+
+Giá trị trung bình phản ánh hiệu quả trung bình của phương pháp trong các lần thực nghiệm.
+
+Độ lệch chuẩn phản ánh mức độ dao động của kết quả giữa các lần chạy.
+
+\subsection{So sánh giữa các phương pháp}
+
+Để đánh giá ảnh hưởng của cơ chế covariance thích ứng, nghiên cứu xem xét chênh lệch Accuracy giữa SACM-GMM và phương pháp đối chứng trên cùng điều kiện thực nghiệm.
+
+Chênh lệch tại lần chạy thứ $r$ được xác định:
+
+\begin{equation}
+    \Delta_r
+    =
+    ACC_{\mathrm{SACM}}^{(r)}
+    -
+    ACC_{\mathrm{baseline}}^{(r)}
+\end{equation}
+
+Chênh lệch trung bình được xác định:
+
+\begin{equation}
+    \bar{\Delta}
+    =
+    \frac{1}{R}
+    \sum_{r=1}^{R}\Delta_r
+\end{equation}
+
+Khi Accuracy được biểu diễn dưới dạng phần trăm, các giá trị $\Delta_r$ và $\bar{\Delta}$ có đơn vị là điểm phần trăm.
+
+Việc thực hiện đối chứng trên cùng tập dữ liệu, cùng giao thức học và các điều kiện khởi tạo tương ứng giúp hạn chế ảnh hưởng của những yếu tố ngoài thành phần đang được khảo sát.
+
+Tuy nhiên, kết quả trung bình và độ lệch chuẩn trên một số lượng nhỏ random seed chỉ cung cấp thông tin thống kê mô tả. Các kết quả này chưa đủ để khẳng định sự khác biệt có ý nghĩa thống kê hoặc khả năng tổng quát hóa trên những bộ dữ liệu khác.
+
+Do đó, nghiên cứu sử dụng các chỉ số trên để phân tích xu hướng và độ ổn định thực nghiệm của SACM-GMM trong phạm vi các cấu hình được khảo sát.

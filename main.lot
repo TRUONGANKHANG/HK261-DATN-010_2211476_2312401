@@ -1,0 +1,37 @@
+\babel@toc {vietnamese}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Số lượng tham số covariance theo số chiều đặc trưng}}{28}{table.caption.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces So sánh độ phức tạp tính toán của các phương pháp GMM}}{67}{table.caption.29}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Phân bố dữ liệu theo các giai đoạn học tăng dần trên GC10-DET}}{72}{table.caption.30}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Kết quả khảo sát ban đầu của Baseline VB-CGCD trên GC10-DET}}{74}{table.caption.31}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Kết quả khảo sát ban đầu của Full-GMM và Diagonal-GMM trên đặc trưng 768 chiều}}{77}{table.caption.32}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces So sánh chất lượng phân cụm trên tập train với PCA 64 chiều}}{79}{table.caption.33}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Ảnh hưởng của tham số $\tau $ đến Clustering Accuracy trên tập train}}{81}{table.caption.34}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Độ ổn định cấu trúc tương quan của từng Gaussian component}}{83}{table.caption.35}%
+\contentsline {table}{\numberline {5.7}{\ignorespaces Kết quả lựa chọn $\tau $ bằng validation log-likelihood}}{85}{table.caption.36}%
+\contentsline {table}{\numberline {5.8}{\ignorespaces Clustering Accuracy trên tập novel test với cấu hình SACM được lựa chọn bằng validation likelihood}}{87}{table.caption.37}%
+\contentsline {table}{\numberline {5.9}{\ignorespaces So sánh các cấu hình covariance trên tập novel test}}{88}{table.caption.38}%
+\contentsline {table}{\numberline {5.10}{\ignorespaces Số mẫu novel test được phân cụm đúng tại Stage 3}}{88}{table.caption.39}%
+\contentsline {table}{\numberline {5.11}{\ignorespaces So sánh chất lượng nhãn phân cụm trên tập novel train tại Stage 3}}{89}{table.caption.40}%
+\contentsline {table}{\numberline {5.12}{\ignorespaces Độ nhạy của chất lượng phân cụm đối với random seed trong phép thử khảo sát}}{92}{table.caption.41}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Tổng quan các bộ dữ liệu liên quan đến nghiên cứu}}{96}{table.caption.43}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Phân bố số lượng mẫu huấn luyện theo từng lớp}}{99}{table.caption.47}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Phân bố dữ liệu theo giao thức học tăng dần 4--2--2--2}}{100}{table.caption.49}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Cấu hình thực nghiệm của pipeline VB-CGCD tích hợp SACM-GMM}}{102}{table.caption.53}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces Phạm vi thực nghiệm đối chứng}}{104}{table.caption.58}%
+\contentsline {table}{\numberline {6.6}{\ignorespaces Tổng hợp các chỉ số đánh giá phương pháp SACM-GMM}}{110}{table.caption.65}%
+\contentsline {table}{\numberline {6.7}{\ignorespaces So sánh kết quả End-to-End giữa Full-GMM và SACM-GMM trên GC10-DET với seed 42}}{112}{table.caption.66}%
+\contentsline {table}{\numberline {6.8}{\ignorespaces Chênh lệch Accuracy giữa SACM-GMM và Full-GMM}}{115}{table.caption.71}%
+\contentsline {table}{\numberline {6.9}{\ignorespaces So sánh số lượng mẫu được phân loại đúng qua từng giai đoạn}}{115}{table.caption.72}%
+\contentsline {table}{\numberline {6.10}{\ignorespaces So sánh mức độ quên kiến thức cơ sở và khả năng học lớp mới trên GC10-DET với seed 42}}{117}{table.caption.75}%
+\contentsline {table}{\numberline {6.11}{\ignorespaces Số lượng mẫu được lựa chọn là thuộc lớp mới tại từng online stage}}{117}{table.caption.76}%
+\contentsline {table}{\numberline {6.12}{\ignorespaces Đối chiếu kết quả phân cụm độc lập và Novel Accuracy End-to-End}}{119}{table.caption.77}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces Tổng hợp kết quả End-to-End tại Stage 3 trên bộ dữ liệu GC10-DET}}{125}{table.caption.78}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Tổng hợp mức độ quên và khả năng học lớp mới từ kết quả trung bình của các lần chạy}}{125}{table.caption.79}%

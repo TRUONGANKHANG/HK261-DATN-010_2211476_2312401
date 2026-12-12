@@ -1,0 +1,942 @@
+
+\section{Thiết lập thực nghiệm}
+\label{sec:experimental_setup}
+
+Nhằm đánh giá hiệu quả của phương pháp Support-Adaptive Covariance Modeling (SACM-GMM), nghiên cứu tiến hành thực nghiệm ở hai cấp độ: đánh giá chất lượng phân cụm độc lập và đánh giá hiệu quả của toàn bộ pipeline VB-CGCD sau khi tích hợp phương pháp đề xuất.
+
+Các thực nghiệm phân cụm độc lập đã được trình bày trong chương trước nhằm phân tích ảnh hưởng của các dạng covariance, tham số shrinkage và điều kiện khởi tạo đến chất lượng phân cụm.
+
+Trong chương này, nghiên cứu tập trung đánh giá ảnh hưởng của SACM-GMM đến khả năng khám phá lớp mới, duy trì kiến thức cũ và hiệu quả phân loại end-to-end trong môi trường học liên tục.
+
+\subsection{Thông số các tập dữ liệu}
+\label{subsec:experimental_datasets}
+
+\subsubsection{Bộ dữ liệu thực nghiệm}
+
+Các phương pháp Continual Generalized Category Discovery (C-GCD) thường được nghiên cứu và đánh giá trên những bộ dữ liệu ảnh phổ biến như CIFAR-100 \cite{Krizhevsky09learningmultiple}, TinyImageNet \cite{Le2015TinyIV}, ImageNet-100 và CUB-200 \cite{WahCUB_200_2011}.
+
+Tuy nhiên, do định hướng của đồ án tập trung vào bài toán khám phá các lớp lỗi mới trong hệ thống kiểm tra ngoại quan, nghiên cứu lựa chọn bộ dữ liệu GC10-DET làm môi trường thực nghiệm chính để kiểm chứng phương pháp đề xuất.
+
+GC10-DET bao gồm 10 lớp khuyết tật bề mặt kim loại, với sự khác biệt về hình dạng, kích thước, kết cấu và số lượng mẫu giữa các lớp.
+
+Đặc điểm phân bố không đồng đều của dữ liệu tạo ra những điều kiện phù hợp để khảo sát ảnh hưởng của lượng dữ liệu hỗ trợ đến quá trình ước lượng ma trận hiệp phương sai của từng thành phần Gaussian.
+
+Bên cạnh đó, bộ dữ liệu NEU-DET được xem xét như một hướng thực nghiệm mở rộng nhằm đánh giá khả năng áp dụng SACM-GMM trên những tập dữ liệu lỗi ngoại quan khác.
+
+Bảng~\ref{tab:dataset_overview} trình bày tổng quan các bộ dữ liệu liên quan đến định hướng nghiên cứu của đồ án.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng quan các bộ dữ liệu liên quan đến nghiên cứu}
+    \label{tab:dataset_overview}
+
+    \small
+    \begin{tabular}{|l|c|p{5.2cm}|p{3.2cm}|}
+        \hline
+
+        \textbf{Dataset}
+        &
+        \textbf{Số lớp}
+        &
+        \textbf{Đặc điểm dữ liệu}
+        &
+        \textbf{Vai trò}
+        \\
+
+        \hline
+
+        GC10-DET
+        & 10
+        & Dữ liệu lỗi bề mặt kim loại, phân bố mẫu không đồng đều giữa các lớp.
+        & Thực nghiệm chính
+        \\
+
+        \hline
+
+        NEU-DET
+        & 6
+        & Dữ liệu khuyết tật bề mặt thép, có sự tương đồng giữa một số dạng lỗi.
+        & Định hướng mở rộng
+        \\
+
+        \hline
+
+        CIFAR-100
+        & 100
+        & Dữ liệu ảnh vật thể phổ thông, kích thước $32\times32$ pixel.
+        & Benchmark tham khảo
+        \\
+
+        \hline
+
+        ImageNet-100
+        & 100
+        & Tập con của ImageNet, bao gồm các lớp đối tượng trong ảnh tự nhiên.
+        & Benchmark tham khảo
+        \\
+
+        \hline
+
+        TinyImageNet
+        & 200
+        & Dữ liệu ảnh tự nhiên có kích thước $64\times64$ pixel.
+        & Benchmark tham khảo
+        \\
+
+        \hline
+
+        CUB-200
+        & 200
+        & Dữ liệu phân loại chi tiết các loài chim, có sự khác biệt nhỏ giữa một số lớp.
+        & Benchmark tham khảo
+        \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Cần lưu ý rằng SACM-GMM được xây dựng như một phương pháp phân cụm tổng quát trên không gian đặc trưng, không phụ thuộc trực tiếp vào cấu trúc riêng của bộ dữ liệu GC10-DET.
+
+GC10-DET được sử dụng để kiểm chứng phương pháp trong một bối cảnh ứng dụng cụ thể. Khả năng áp dụng trên các bộ dữ liệu khác cần được đánh giá thông qua những thực nghiệm độc lập.
+
+
+\subsection{Giao thức phân chia và tổ chức dữ liệu}
+\label{subsec:data_protocol}
+
+\subsubsection{Tiền xử lý dữ liệu}
+
+Trong phạm vi đồ án, nghiên cứu tập trung vào bài toán phân cụm và phân loại các vùng lỗi ngoại quan đã được xác định trước.
+
+Đối với GC10-DET, các vùng lỗi được trích xuất từ những bounding box có sẵn để tạo thành các mẫu ảnh đầu vào.
+
+Dữ liệu được phân chia theo ảnh nguồn nhằm hạn chế trường hợp những vùng lỗi xuất phát từ cùng một ảnh xuất hiện đồng thời trong tập huấn luyện và tập kiểm tra.
+
+Cách tiếp cận này cho phép nghiên cứu tập trung đánh giá khả năng khám phá các lớp lỗi mới, thay vì đồng thời giải quyết bài toán phát hiện vị trí của lỗi trên ảnh gốc.
+
+
+\subsubsection{Tổ chức các giai đoạn học liên tục}
+
+Bộ dữ liệu GC10-DET được tổ chức theo giao thức học tăng dần:
+
+\begin{equation}
+    4\text{--}2\text{--}2\text{--}2
+\end{equation}
+
+Trong đó, bốn lớp đầu tiên được sử dụng làm các lớp cơ sở tại Stage 0. Sáu lớp còn lại được phân bổ qua ba giai đoạn học trực tuyến, mỗi giai đoạn bổ sung hai lớp mới.
+
+Tập hợp các lớp xuất hiện trong từng giai đoạn được xác định:
+
+\begin{equation}
+    \mathcal{Y}_0=\{0,1,2,3\}
+\end{equation}
+
+\begin{equation}
+    \mathcal{Y}_1^{\mathrm{novel}}=\{4,5\}
+\end{equation}
+
+\begin{equation}
+    \mathcal{Y}_2^{\mathrm{novel}}=\{6,7\}
+\end{equation}
+
+\begin{equation}
+    \mathcal{Y}_3^{\mathrm{novel}}=\{8,9\}
+\end{equation}
+
+Tại giai đoạn $t>0$, tập hợp các lớp đã được quan sát trước đó được xác định:
+
+\begin{equation}
+    \mathcal{Y}_t^{\mathrm{old}}
+    =
+    \bigcup_{j=0}^{t-1}
+    \mathcal{Y}_j
+\end{equation}
+
+Trong đó, $\mathcal{Y}_j$ biểu diễn tập các lớp được giới thiệu lần đầu tại giai đoạn $j$.
+
+Tập hợp tất cả các lớp mà mô hình cần nhận diện sau giai đoạn $t$ được biểu diễn:
+
+\begin{equation}
+    \mathcal{Y}_t^{\mathrm{all}}
+    =
+    \mathcal{Y}_t^{\mathrm{old}}
+    \cup
+    \mathcal{Y}_t^{\mathrm{novel}}
+\end{equation}
+
+Giao thức trên cho phép đánh giá khả năng mở rộng không gian lớp của mô hình từ bốn lớp cơ sở lên toàn bộ mười lớp sau khi hoàn thành quá trình học liên tục.
+
+
+\subsubsection{Dữ liệu huấn luyện}
+
+Tại Stage 0, mô hình sử dụng dữ liệu có nhãn thuộc bốn lớp cơ sở để khởi tạo và huấn luyện bộ phân loại ban đầu.
+
+Tại mỗi online stage, luồng dữ liệu huấn luyện bao gồm hai thành phần:
+
+\begin{itemize}
+    \item Các mẫu dữ liệu thuộc những lớp mới được giới thiệu tại giai đoạn hiện tại.
+
+    \item Các mẫu dữ liệu thuộc những lớp đã xuất hiện trong các giai đoạn trước.
+\end{itemize}
+
+Trong cấu hình thực nghiệm hiện tại, mỗi lớp cũ đóng góp 20 mẫu vào luồng dữ liệu của từng online stage.
+
+Do đó, số lượng mẫu thuộc lớp cũ tại Stage 1, Stage 2 và Stage 3 lần lượt là 80, 120 và 160 mẫu.
+
+Phân bố số lượng mẫu huấn luyện của từng lớp tại thời điểm lớp đó được giới thiệu lần đầu được trình bày trong Bảng~\ref{tab:class_distribution}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phân bố số lượng mẫu huấn luyện theo từng lớp}
+    \label{tab:class_distribution}
+
+    \begin{tabular}{ccc}
+        \hline
+
+        \textbf{Class ID}
+        &
+        \textbf{Stage xuất hiện}
+        &
+        \textbf{Số mẫu train}
+        \\
+
+        \hline
+
+        0 & 0 & 127 \\
+        1 & 0 & 202 \\
+        2 & 0 & 105 \\
+        3 & 0 & 136 \\
+
+        \hline
+
+        4 & 1 & 323 \\
+        5 & 1 & 500 \\
+
+        \hline
+
+        6 & 2 & 198 \\
+        7 & 2 & 47  \\
+
+        \hline
+
+        8 & 3 & 41 \\
+        9 & 3 & 79 \\
+
+        \hline
+
+        \textbf{Tổng cộng}
+        & --
+        & \textbf{1758}
+        \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Kết quả cho thấy số lượng mẫu giữa các lớp có sự chênh lệch đáng kể, đặc biệt tại Stage 2 và Stage 3.
+
+Đây là một trong những đặc điểm dữ liệu được xem xét khi nghiên cứu ảnh hưởng của lượng dữ liệu hỗ trợ đến cơ chế ước lượng covariance trong SACM-GMM.
+
+Cần phân biệt số lượng mẫu thực tế của một lớp với đại lượng support $N_k$ của thành phần Gaussian. Trong SACM-GMM, $N_k$ được xác định bằng tổng responsibility của các mẫu đối với thành phần Gaussian tương ứng, không phải số lượng mẫu có nhãn thật của lớp.
+
+
+\subsubsection{Dữ liệu kiểm tra}
+
+Tại mỗi giai đoạn, mô hình được đánh giá trên toàn bộ các lớp đã xuất hiện tính đến thời điểm hiện tại.
+
+Tập kiểm tra được tổ chức theo nguyên tắc tích lũy:
+
+\begin{equation}
+    \mathcal{D}_{\mathrm{test}}^t
+    =
+    \bigcup_{j=0}^{t}
+    \mathcal{D}_{\mathrm{test},j}
+\end{equation}
+
+Trong đó, $\mathcal{D}_{\mathrm{test},j}$ là tập kiểm tra thuộc các lớp được giới thiệu tại giai đoạn $j$.
+
+Bảng~\ref{tab:incremental_data_distribution} trình bày tổng quan số lượng mẫu huấn luyện và kiểm tra qua các giai đoạn học liên tục.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phân bố dữ liệu theo giao thức học tăng dần 4--2--2--2}
+    \label{tab:incremental_data_distribution}
+
+    \small
+    \begin{tabular}{lrrrr}
+        \hline
+
+        \textbf{Thành phần}
+        & \textbf{S0}
+        & \textbf{S1}
+        & \textbf{S2}
+        & \textbf{S3}
+        \\
+
+        \hline
+
+        Số lớp bổ sung
+        & 4 & 2 & 2 & 2 \\
+
+        Tổng số lớp
+        & 4 & 6 & 8 & 10 \\
+
+        Mẫu base/novel train
+        & 570 & 823 & 245 & 120 \\
+
+        Mẫu old train
+        & 0 & 80 & 120 & 160 \\
+
+        Tổng số mẫu train
+        & 570 & 903 & 365 & 280 \\
+
+        \hline
+
+        Mẫu test lớp bổ sung
+        & 318 & 276 & 80 & 44 \\
+
+        Mẫu test lớp cũ
+        & 0 & 318 & 594 & 674 \\
+
+        Tổng số mẫu test
+        & 318 & 594 & 674 & 718 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Việc đánh giá trên tập kiểm tra tích lũy cho phép theo dõi đồng thời khả năng học các lớp mới và khả năng duy trì kiến thức đối với những lớp đã được học trước đó.
+
+Tại Stage 0, chỉ số Accuracy chủ yếu phản ánh khả năng phân loại các lớp cơ sở. Từ Stage 1 trở đi, kết quả được phân tích riêng trên các lớp cũ, các lớp mới và toàn bộ các lớp đã xuất hiện.
+
+
+\subsection{Cấu hình mô hình và tham số thực nghiệm}
+\label{subsec:model_configuration}
+
+\subsubsection{Bộ trích xuất đặc trưng}
+
+Nghiên cứu sử dụng DINO-ViT-B/16 đã được tiền huấn luyện làm bộ trích xuất đặc trưng hình ảnh.
+
+Trong cấu hình thực nghiệm, các tham số của backbone được giữ cố định nhằm hạn chế sự thay đổi của không gian biểu diễn trong quá trình học tăng dần.
+
+Đặc trưng hình ảnh đầu ra được biểu diễn:
+
+\begin{equation}
+    z_i=f_{\theta}(x_i),
+    \qquad
+    z_i\in\mathbb{R}^{768}
+\end{equation}
+
+Trong đó, $f_{\theta}$ là bộ trích xuất đặc trưng với tập tham số cố định $\theta$.
+
+
+\subsubsection{Cấu hình giảm chiều đặc trưng}
+
+Do việc sử dụng trực tiếp đặc trưng 768 chiều có thể làm tăng độ phức tạp của quá trình ước lượng covariance, nghiên cứu sử dụng PCA để xây dựng hai không gian đặc trưng phục vụ các mục đích khác nhau.
+
+Đối với thành phần phân cụm:
+
+\begin{equation}
+    d_{\mathrm{clu}}=64
+\end{equation}
+
+Đối với bộ phân loại MNGMM:
+
+\begin{equation}
+    d_{\mathrm{cls}}=384
+\end{equation}
+
+Không gian phân cụm có số chiều thấp hơn giúp giảm số lượng tham số covariance cần ước lượng.
+
+Trong khi đó, không gian đặc trưng phục vụ phân loại được duy trì ở số chiều lớn hơn nhằm giữ lại nhiều thông tin biểu diễn hơn cho quá trình cập nhật bộ phân loại.
+
+PCA phục vụ phân loại được fit tại Stage 0 và tái sử dụng trong các giai đoạn tiếp theo.
+
+PCA phục vụ phân cụm được fit trên dữ liệu huấn luyện tương ứng với từng giai đoạn.
+
+Dữ liệu kiểm tra không được sử dụng để fit các phép biến đổi PCA.
+
+
+\subsubsection{Các tham số thực nghiệm}
+
+Bảng~\ref{tab:experimental_configuration} trình bày các thông số chính được sử dụng trong cấu hình thực nghiệm của phương pháp.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Cấu hình thực nghiệm của pipeline VB-CGCD tích hợp SACM-GMM}
+    \label{tab:experimental_configuration}
+
+    \small
+    \begin{tabular}{|p{6cm}|p{6cm}|}
+        \hline
+
+        \textbf{Thông số}
+        &
+        \textbf{Giá trị}
+        \\
+
+        \hline
+
+        Bộ dữ liệu thực nghiệm
+        & GC10-DET \\
+
+        \hline
+
+        Phương pháp nền tảng
+        & VB-CGCD \\
+
+        \hline
+
+        Bộ trích xuất đặc trưng
+        & DINO-ViT-B/16 \\
+
+        \hline
+
+        Trạng thái backbone
+        & Frozen \\
+
+        \hline
+
+        Số chiều đặc trưng ban đầu
+        & 768 \\
+
+        \hline
+
+        PCA phục vụ phân cụm
+        & 64 chiều \\
+
+        \hline
+
+        PCA phục vụ phân loại
+        & 384 chiều \\
+
+        \hline
+
+        Số lớp cơ sở
+        & 4 \\
+
+        \hline
+
+        Số lớp bổ sung mỗi online stage
+        & 2 \\
+
+        \hline
+
+        Số online stages
+        & 3 \\
+
+        \hline
+
+        Số mẫu từ mỗi lớp cũ trong luồng dữ liệu
+        & 20 \\
+
+        \hline
+
+        Phương pháp khởi tạo phân cụm
+        & K-means \\
+
+        \hline
+
+        Phương pháp cập nhật bộ phân loại
+        & Stochastic Variational Inference (SVI) \\
+
+        \hline
+
+        Batch size
+        & 64 \\
+
+        \hline
+
+        Learning rate
+        & $10^{-5}$ \\
+
+        \hline
+
+        Số bước tối ưu SVI tối đa mỗi pha
+        & 1000 \\
+
+        \hline
+
+        Tham số shrinkage khảo sát
+        & $\tau\in\{0,0.5,2,5,20\}$ \\
+
+        \hline
+
+        Cấu hình SACM end-to-end được khảo sát
+        & $\tau=2$ \\
+
+        \hline
+
+        Random seed khảo sát
+        & 42, 123, 2024 \\
+
+        \hline
+
+        SVI key trong lần chạy seed 42
+        & 0 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Các giá trị tham số được sử dụng nhằm kiểm chứng hiệu quả của SACM-GMM trong phạm vi cấu hình thực nghiệm hiện tại.
+
+Đặc biệt, giá trị $\tau=2$ được xem là một cấu hình đại diện của phương pháp trong thực nghiệm end-to-end, không phải giá trị tối ưu đã được chứng minh cho tất cả các giai đoạn hoặc tất cả các tập dữ liệu.
+
+Ngoài ra, số bước tối ưu tối đa của SVI không đồng nhất với số vòng lặp tối đa của thuật toán phân cụm SACM-GMM. Hai quá trình này thuộc những thành phần khác nhau của pipeline.
+
+
+\subsection{Các phương pháp đối chứng}
+\label{subsec:experimental_baselines}
+
+Để đánh giá ảnh hưởng của cơ chế covariance thích ứng, nghiên cứu lựa chọn các phương pháp đối chứng có liên hệ trực tiếp với thành phần cải tiến.
+
+\subsubsection{Full-GMM}
+
+Full-GMM là mô hình hỗn hợp Gaussian sử dụng ma trận hiệp phương sai đầy đủ cho mỗi thành phần Gaussian.
+
+Ma trận covariance có khả năng biểu diễn cả phương sai riêng và hiệp phương sai giữa các chiều đặc trưng.
+
+Full-GMM được sử dụng làm phương pháp đối chứng chính nhằm đánh giá ảnh hưởng của việc thay thế covariance đầy đủ bằng cơ chế covariance thích ứng trong SACM-GMM.
+
+
+\subsubsection{Diagonal-GMM}
+
+Diagonal-GMM là mô hình hỗn hợp Gaussian sử dụng ma trận hiệp phương sai đường chéo.
+
+Phương pháp chỉ giữ lại các phần tử phương sai trên đường chéo chính và loại bỏ các phần tử hiệp phương sai giữa những chiều đặc trưng.
+
+Diagonal-GMM được sử dụng trong các thực nghiệm phân cụm độc lập để khảo sát ảnh hưởng của việc đơn giản hóa cấu trúc covariance đến chất lượng phân cụm.
+
+
+\subsubsection{SACM-GMM}
+
+SACM-GMM là phương pháp đề xuất của đồ án, trong đó ma trận covariance của từng thành phần Gaussian được điều chỉnh thông qua quy tắc thích ứng:
+
+\begin{equation}
+    \alpha_k
+    =
+    \frac{N_k}{N_k+\tau d}
+\end{equation}
+
+và:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \alpha_kS_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+    +
+    \epsilon I
+\end{equation}
+
+Phương pháp được đánh giá thông qua các thực nghiệm phân cụm độc lập, khảo sát tham số và tích hợp vào pipeline VB-CGCD.
+
+
+\subsubsection{Thiết kế thực nghiệm đối chứng}
+
+Nghiên cứu tổ chức thực nghiệm theo hai cấp độ.
+
+\begin{enumerate}
+    \item \textbf{Đánh giá phân cụm độc lập:} So sánh Full-GMM, Diagonal-GMM và SACM-GMM trên cùng không gian đặc trưng, nhằm khảo sát ảnh hưởng của từng dạng covariance đến chất lượng phân cụm.
+
+    \item \textbf{Đánh giá end-to-end:} So sánh pipeline VB-CGCD sử dụng Full-GMM với pipeline VB-CGCD tích hợp SACM-GMM, nhằm đánh giá ảnh hưởng của phương pháp đề xuất đến hiệu quả học liên tục.
+\end{enumerate}
+
+Bảng~\ref{tab:comparison_protocol} trình bày phạm vi đánh giá của từng phương pháp.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phạm vi thực nghiệm đối chứng}
+    \label{tab:comparison_protocol}
+
+    \small
+    \begin{tabular}{lcc}
+        \hline
+
+        \textbf{Phương pháp}
+        &
+        \textbf{Clustering}
+        &
+        \textbf{End-to-End}
+        \\
+
+        \hline
+
+        Full-GMM
+        & Có
+        & Có \\
+
+        Diagonal-GMM
+        & Có
+        & -- \\
+
+        SACM-GMM
+        & Có
+        & Có \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Trong quá trình so sánh end-to-end, các cấu hình được thiết kế theo nguyên tắc giữ nguyên những thành phần chung của pipeline và thay đổi cơ chế phân cụm cần khảo sát.
+
+Tuy nhiên, việc xác nhận mức độ tương đương của điều kiện khởi tạo, quy trình lựa chọn mẫu và tiêu chí dừng giữa các phương pháp cần được thực hiện thông qua kiểm tra cấu hình và mã nguồn của từng lần chạy.
+
+Do đó, kết quả so sánh được diễn giải trong phạm vi các điều kiện thực nghiệm đã được ghi nhận.
+
+
+\subsection{Chỉ số đánh giá}
+\label{subsec:evaluation_metrics}
+
+Nhằm đánh giá toàn diện hiệu quả của SACM-GMM, nghiên cứu sử dụng các nhóm chỉ số phản ánh chất lượng phân cụm, hiệu quả học liên tục, khả năng bảo toàn kiến thức và độ ổn định của kết quả thực nghiệm.
+
+
+\subsubsection{Các chỉ số đánh giá chất lượng phân cụm}
+
+Chất lượng phân cụm được đánh giá thông qua ba chỉ số:
+
+\begin{itemize}
+    \item \textbf{Clustering Accuracy (ACC):} Đo tỷ lệ mẫu được phân nhóm phù hợp với nhãn thật sau khi thực hiện đối sánh chỉ số cụm.
+
+    \item \textbf{Normalized Mutual Information (NMI):} Đo mức độ tương đồng về thông tin giữa kết quả phân cụm và cấu trúc lớp thật.
+
+    \item \textbf{Adjusted Rand Index (ARI):} Đo mức độ nhất quán giữa hai cách phân nhóm dựa trên các cặp mẫu, đồng thời hiệu chỉnh mức tương đồng có thể xuất hiện do ngẫu nhiên.
+\end{itemize}
+
+Ba chỉ số được sử dụng để đánh giá ảnh hưởng của cơ chế covariance thích ứng từ nhiều góc độ khác nhau.
+
+Các định nghĩa và công thức toán học tương ứng đã được trình bày trong chương cơ sở lý thuyết.
+
+Trong thực nghiệm phân cụm độc lập, các chỉ số được tính trên những mẫu thuộc lớp mới tại từng giai đoạn.
+
+Nhãn thật được sử dụng để đánh giá chất lượng phân cụm sau quá trình ước lượng mô hình.
+
+
+\subsubsection{Độ chính xác phân loại End-to-End}
+
+Đối với toàn bộ pipeline VB-CGCD, hiệu quả học liên tục được đánh giá thông qua bốn chỉ số:
+
+\begin{itemize}
+    \item \textbf{All Accuracy:} Độ chính xác trên toàn bộ các lớp đã xuất hiện tính đến giai đoạn hiện tại.
+
+    \item \textbf{Old Accuracy:} Độ chính xác trên các lớp đã được học từ những giai đoạn trước đó.
+
+    \item \textbf{Novel Accuracy:} Độ chính xác trên các lớp mới được giới thiệu tại giai đoạn hiện tại.
+
+    \item \textbf{S0 Accuracy:} Độ chính xác trên tập kiểm tra thuộc các lớp cơ sở được sử dụng tại Stage 0.
+\end{itemize}
+
+Gọi $\mathcal{D}$ là tập dữ liệu kiểm tra bất kỳ, độ chính xác của mô hình tại giai đoạn $t$ được xác định:
+
+\begin{equation}
+    \operatorname{Acc}_t(\mathcal{D})
+    =
+    \frac{1}{|\mathcal{D}|}
+    \sum_{(x_i,y_i)\in\mathcal{D}}
+    \mathbf{1}
+    \left(
+        \hat{y}_i^{(t)}=y_i
+    \right)
+    \times100
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $\hat{y}_i^{(t)}$ là nhãn dự đoán của mô hình tại giai đoạn $t$.
+
+    \item $y_i$ là nhãn thật của mẫu dữ liệu.
+
+    \item $|\mathcal{D}|$ là số lượng mẫu trong tập kiểm tra.
+
+    \item $\mathbf{1}(\cdot)$ là hàm chỉ thị.
+\end{itemize}
+
+Chỉ số All Accuracy phản ánh hiệu quả phân loại tổng thể, trong khi Old Accuracy và Novel Accuracy cho phép phân tích sự cân bằng giữa khả năng duy trì tri thức cũ và khả năng học lớp mới.
+
+S0 Accuracy cung cấp thông tin bổ sung về mức độ duy trì kiến thức đối với các lớp cơ sở trong suốt quá trình học liên tục.
+
+
+\subsubsection{Mức độ quên kiến thức cơ sở
+($\mathcal{M}_f$)}
+
+Để đánh giá mức độ suy giảm kiến thức đã học tại giai đoạn cơ sở, nghiên cứu sử dụng chỉ số forgetting được xác định bằng chênh lệch độ chính xác trên cùng tập kiểm tra của các lớp cơ sở trước và sau quá trình học liên tục.
+
+Gọi $\mathcal{D}_{\mathrm{test},0}$ là tập kiểm tra thuộc các lớp cơ sở và $T$ là số online stages.
+
+Chỉ số được xác định:
+
+\begin{equation}
+    \mathcal{M}_f
+    =
+    \operatorname{Acc}_0
+    (\mathcal{D}_{\mathrm{test},0})
+    -
+    \operatorname{Acc}_T
+    (\mathcal{D}_{\mathrm{test},0})
+    \label{eq:forgetting_metric}
+\end{equation}
+
+Tương đương:
+
+\begin{equation}
+    \mathcal{M}_f
+    =
+    ACC_{S0}^{(0)}
+    -
+    ACC_{S0}^{(T)}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $ACC_{S0}^{(0)}$ là độ chính xác trên các lớp cơ sở sau khi hoàn thành Stage 0.
+
+    \item $ACC_{S0}^{(T)}$ là độ chính xác trên cùng tập kiểm tra sau khi hoàn thành toàn bộ online stages.
+\end{itemize}
+
+Giá trị $\mathcal{M}_f$ càng thấp cho thấy mức suy giảm độ chính xác trên các lớp cơ sở càng nhỏ theo định nghĩa của chỉ số.
+
+Nếu $\mathcal{M}_f=0$, độ chính xác trên tập lớp cơ sở được duy trì ở mức tương đương giữa hai thời điểm đánh giá.
+
+Nếu $\mathcal{M}_f<0$, độ chính xác trên tập lớp cơ sở sau quá trình học liên tục cao hơn độ chính xác tại Stage 0.
+
+Khi Accuracy được biểu diễn dưới dạng phần trăm, chỉ số $\mathcal{M}_f$ có đơn vị là điểm phần trăm.
+
+Trong phạm vi đồ án, chỉ số này được sử dụng để đánh giá ảnh hưởng gián tiếp của SACM-GMM đến khả năng duy trì kiến thức cơ sở trong toàn bộ pipeline VB-CGCD.
+
+Tuy nhiên, chỉ số không phản ánh trực tiếp mức độ quên của tất cả các lớp được bổ sung trong những giai đoạn trung gian.
+
+
+\subsubsection{Khả năng học và khám phá lớp mới
+($\mathcal{M}_d$)}
+
+Chỉ số $\mathcal{M}_d$ được sử dụng để đánh giá khả năng thích ứng của mô hình đối với các lớp mới xuất hiện trong luồng dữ liệu học liên tục.
+
+Chỉ số được xác định bằng trung bình cộng của Novel Accuracy qua toàn bộ online stages:
+
+\begin{equation}
+    \mathcal{M}_d
+    =
+    \frac{1}{T}
+    \sum_{t=1}^{T}
+    ACC_{\mathrm{novel}}^{(t)}
+    \label{eq:discovery_metric}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $T$ là số online stages.
+
+    \item $ACC_{\mathrm{novel}}^{(t)}$ là độ chính xác của bộ phân loại trên các lớp mới được bổ sung tại giai đoạn $t$.
+\end{itemize}
+
+Stage 0 không được sử dụng trong quá trình tính toán do đây là giai đoạn huấn luyện các lớp cơ sở có nhãn, không phải giai đoạn khám phá lớp mới.
+
+Đối với giao thức thực nghiệm GC10-DET gồm ba online stages, chỉ số được xác định:
+
+\begin{equation}
+    \mathcal{M}_d
+    =
+    \frac{
+        ACC_{\mathrm{novel}}^{(1)}
+        +
+        ACC_{\mathrm{novel}}^{(2)}
+        +
+        ACC_{\mathrm{novel}}^{(3)}
+    }{3}
+\end{equation}
+
+Giá trị $\mathcal{M}_d$ càng cao cho thấy mô hình đạt độ chính xác trung bình cao hơn đối với các lớp mới trong các giai đoạn học liên tục.
+
+Khác với All Accuracy, chỉ số này tập trung trực tiếp vào khả năng học lớp mới và gán trọng số bằng nhau cho mỗi online stage.
+
+Do đó, các giai đoạn có ít mẫu novel vẫn đóng góp vào giá trị trung bình tương đương với những giai đoạn có nhiều mẫu novel.
+
+Tuy nhiên, sự cải thiện của $\mathcal{M}_d$ không đủ để khẳng định riêng cơ chế covariance thích ứng là nguyên nhân trực tiếp, do hiệu quả phân loại còn phụ thuộc vào các thành phần khác của pipeline.
+
+
+\subsubsection{Đánh giá độ ổn định qua nhiều random seed}
+
+Để khảo sát mức độ ảnh hưởng của các yếu tố ngẫu nhiên đến kết quả thực nghiệm, nghiên cứu xem xét các lần chạy với ba giá trị random seed:
+
+\begin{equation}
+    \mathcal{R}=\{42,123,2024\}
+\end{equation}
+
+Gọi $a_r$ là giá trị Accuracy thu được tại lần thực nghiệm thứ $r$.
+
+Giá trị trung bình được xác định:
+
+\begin{equation}
+    \bar{a}
+    =
+    \frac{1}{R}
+    \sum_{r=1}^{R}a_r
+\end{equation}
+
+Độ lệch chuẩn mẫu được xác định:
+
+\begin{equation}
+    s
+    =
+    \sqrt{
+        \frac{1}{R-1}
+        \sum_{r=1}^{R}
+        (a_r-\bar{a})^2
+    }
+\end{equation}
+
+Trong đó, $R$ là số lần thực nghiệm.
+
+Kết quả được biểu diễn dưới dạng:
+
+\begin{equation}
+    \bar{a}\pm s
+\end{equation}
+
+Giá trị trung bình phản ánh hiệu quả trung bình của phương pháp, trong khi độ lệch chuẩn phản ánh mức độ dao động giữa các lần chạy.
+
+Ngoài ra, nghiên cứu xem xét mức chênh lệch Accuracy giữa SACM-GMM và Full-GMM tại mỗi random seed:
+
+\begin{equation}
+    \Delta_r
+    =
+    ACC_{\mathrm{SACM}}^{(r)}
+    -
+    ACC_{\mathrm{Full}}^{(r)}
+\end{equation}
+
+Chênh lệch trung bình được xác định:
+
+\begin{equation}
+    \bar{\Delta}
+    =
+    \frac{1}{R}
+    \sum_{r=1}^{R}\Delta_r
+\end{equation}
+
+Giá trị $\bar{\Delta}>0$ cho thấy SACM-GMM đạt Accuracy trung bình cao hơn phương pháp đối chứng trong tập hợp các lần chạy được khảo sát.
+
+Tuy nhiên, do số lượng random seed còn hạn chế, các kết quả trung bình và độ lệch chuẩn chỉ được sử dụng để phân tích xu hướng thực nghiệm, chưa đủ để khẳng định sự khác biệt có ý nghĩa thống kê.
+
+
+\subsubsection{Tổng hợp các chỉ số đánh giá}
+
+Bảng~\ref{tab:evaluation_metrics_summary} trình bày tổng quan các chỉ số được sử dụng trong nghiên cứu.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng hợp các chỉ số đánh giá phương pháp SACM-GMM}
+    \label{tab:evaluation_metrics_summary}
+
+    \small
+    \begin{tabular}{|l|p{7cm}|c|}
+        \hline
+
+        \textbf{Chỉ số}
+        &
+        \textbf{Ý nghĩa}
+        &
+        \textbf{Xu hướng}
+        \\
+
+        \hline
+
+        Clustering ACC
+        & Tỷ lệ phân cụm phù hợp với nhãn thật.
+        & Cao hơn \\
+
+        \hline
+
+        NMI
+        & Mức độ tương đồng thông tin giữa hai cách phân nhóm.
+        & Cao hơn \\
+
+        \hline
+
+        ARI
+        & Mức độ nhất quán của kết quả phân cụm sau hiệu chỉnh ngẫu nhiên.
+        & Cao hơn \\
+
+        \hline
+
+        All Accuracy
+        & Hiệu quả phân loại tổng thể.
+        & Cao hơn \\
+
+        \hline
+
+        Old Accuracy
+        & Khả năng nhận diện các lớp đã học trước đó.
+        & Cao hơn \\
+
+        \hline
+
+        Novel Accuracy
+        & Khả năng nhận diện các lớp mới tại stage hiện tại.
+        & Cao hơn \\
+
+        \hline
+
+        S0 Accuracy
+        & Khả năng duy trì kiến thức của các lớp cơ sở.
+        & Cao hơn \\
+
+        \hline
+
+        $\mathcal{M}_f$
+        & Mức suy giảm độ chính xác trên các lớp cơ sở.
+        & Thấp hơn \\
+
+        \hline
+
+        $\mathcal{M}_d$
+        & Độ chính xác trung bình trên các lớp mới qua các online stages.
+        & Cao hơn \\
+
+        \hline
+
+        Mean Accuracy
+        & Hiệu quả trung bình qua nhiều lần thực nghiệm.
+        & Cao hơn \\
+
+        \hline
+
+        Standard Deviation
+        & Mức độ dao động của kết quả giữa các lần chạy.
+        & Thấp hơn \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Việc kết hợp các nhóm chỉ số trên cho phép nghiên cứu đánh giá SACM-GMM không chỉ dựa trên chất lượng phân cụm mà còn xem xét khả năng cải thiện hiệu quả học liên tục của toàn bộ pipeline VB-CGCD.
+
+
+\subsection{Giới hạn của giao thức thực nghiệm}
+\label{subsec:experimental_protocol_limitation}
+
+Trong thiết lập C-GCD, nhãn thật của các lớp mới không nên được cung cấp cho mô hình trong quá trình huấn luyện.
+
+Tuy nhiên, pipeline thực nghiệm hiện tại vẫn sử dụng cơ chế Hungarian Matching với thông tin nhãn thật của các lớp novel tại bước căn chỉnh chỉ số cụm để tạo nhãn huấn luyện.
+
+Cần phân biệt việc sử dụng Hungarian Matching trong hai trường hợp:
+
+\begin{itemize}
+    \item Sử dụng nhãn thật để đối sánh và đánh giá kết quả phân cụm sau khi hoàn thành quá trình ước lượng mô hình.
+
+    \item Sử dụng nhãn thật để căn chỉnh nhãn giả trước khi cập nhật bộ phân loại.
+\end{itemize}
+
+Trường hợp thứ nhất là một cơ chế đánh giá kết quả phân cụm. Trong khi đó, trường hợp thứ hai đưa thông tin nhãn thật của các lớp mới vào quá trình huấn luyện.
+
+Do đó, kết quả end-to-end trong đồ án được xem xét như một thực nghiệm kiểm chứng ảnh hưởng của cơ chế covariance thích ứng trong phạm vi pipeline và giao thức hiện tại.
+
+Nghiên cứu chưa khẳng định đây là một giao thức khám phá lớp mới hoàn toàn không sử dụng thông tin nhãn novel trong quá trình huấn luyện.
+
+Bên cạnh đó, các thực nghiệm hiện tại tập trung chủ yếu trên GC10-DET. Việc mở rộng sang NEU-DET và các bộ dữ liệu độc lập khác là cần thiết để đánh giá khả năng tổng quát hóa của phương pháp.
+
+Những giới hạn này được xem xét trong quá trình phân tích và diễn giải các kết quả thực nghiệm ở những phần tiếp theo.

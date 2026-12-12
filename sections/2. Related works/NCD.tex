@@ -1,0 +1,170 @@
+
+\section{Novel Category Discovery (NCD)}
+
+Novel Category Discovery (NCD) là bài toán khám phá các lớp mới trong tập dữ liệu không được gán nhãn bằng cách tận dụng tri thức từ tập dữ liệu có nhãn thuộc các lớp đã biết. Trong thiết lập NCD truyền thống, tập lớp đã biết và tập lớp mới thường được giả định không giao nhau.
+
+Một trong những công trình tiêu biểu là AutoNovel của Han và cộng sự \cite{9464163}. Phương pháp kết hợp học tự giám sát (Self-supervised Learning), thống kê thứ hạng (Ranking Statistics) và tối ưu hóa đồng thời trên dữ liệu có nhãn và không nhãn nhằm cải thiện chất lượng biểu diễn đặc trưng cũng như khả năng khám phá các lớp mới.
+
+Cụ thể, AutoNovel sử dụng thống kê thứ hạng của các chiều đặc trưng để xác định mức độ tương đồng giữa các cặp mẫu không nhãn. Thông tin tương đồng được sử dụng làm tín hiệu giám sát gián tiếp, hỗ trợ quá trình phân nhóm các mẫu thuộc những lớp chưa biết.
+
+Công trình cho thấy chất lượng biểu diễn đặc trưng và độ tin cậy của tín hiệu giám sát gián tiếp có vai trò quan trọng đối với hiệu quả khám phá lớp mới.
+
+Tuy nhiên, giả định rằng dữ liệu không nhãn chỉ chứa các lớp mới chưa phản ánh đầy đủ những tình huống thực tế, trong đó các mẫu thuộc lớp đã biết và lớp chưa biết có thể xuất hiện đồng thời. Đây là một trong những động cơ dẫn đến sự phát triển của bài toán Generalized Category Discovery.
+
+
+\section{Generalized Category Discovery (GCD)}
+
+Vaze và cộng sự (2022), trong công trình \textit{Generalized Category Discovery} \cite{Vaze_2022_CVPR}, đề xuất một thiết lập tổng quát hơn của bài toán khám phá lớp mới, trong đó tập dữ liệu không nhãn có thể đồng thời chứa các mẫu thuộc những lớp đã biết và những lớp chưa biết.
+
+Khác với NCD truyền thống, GCD không giả định rằng toàn bộ dữ liệu không nhãn đều thuộc các lớp mới. Do đó, mô hình cần vừa nhận diện các mẫu thuộc những lớp đã biết, vừa khám phá cấu trúc của các lớp chưa được quan sát trong quá trình huấn luyện.
+
+Phương pháp được đề xuất sử dụng Vision Transformer (ViT) làm kiến trúc trích xuất đặc trưng, kết hợp học tương phản có giám sát và không giám sát (Supervised and Unsupervised Contrastive Learning) nhằm cải thiện chất lượng biểu diễn. Sau đó, thuật toán Semi-supervised K-means được sử dụng để phân cụm dữ liệu trong không gian đặc trưng.
+
+Công trình cho thấy việc kết hợp biểu diễn đặc trưng có chất lượng cao với cơ chế phân cụm phù hợp có thể hỗ trợ hiệu quả quá trình khám phá lớp mới trong môi trường dữ liệu hỗn hợp.
+
+Tuy nhiên, GCD chủ yếu xem xét bài toán trong một thiết lập dữ liệu cố định, chưa tập trung giải quyết việc các lớp mới liên tục xuất hiện qua nhiều giai đoạn. Hạn chế này đặt ra nhu cầu mở rộng bài toán sang môi trường học liên tục.
+
+
+
+\section{Continual Generalized Category Discovery (C-GCD)}
+
+Wu và cộng sự (2023), trong công trình \textit{MetaGCD: Learning to Continually Learn in Generalized Category Discovery} \cite{Wu_2023_ICCV}, mở rộng bài toán GCD sang môi trường học liên tục, được gọi là Continual Generalized Category Discovery (C-GCD).
+
+Trong thiết lập này, mô hình ban đầu được huấn luyện trên tập dữ liệu có nhãn thuộc các lớp đã biết. Sau đó, mô hình liên tục tiếp nhận dữ liệu không nhãn qua nhiều giai đoạn, trong đó có thể xuất hiện đồng thời các mẫu thuộc lớp cũ và lớp mới.
+
+Mục tiêu của C-GCD là cân bằng giữa hai nhiệm vụ: khám phá các lớp mới và duy trì khả năng nhận diện các lớp đã học trước đó. Đây là một thách thức quan trọng do quá trình cập nhật mô hình trên dữ liệu mới có thể dẫn đến hiện tượng quên thảm họa (Catastrophic Forgetting).
+
+Để giải quyết vấn đề trên, MetaGCD sử dụng khung học meta (Meta-learning), kết hợp với phương pháp học tương phản dựa trên lân cận mềm (Soft Neighborhood Contrastive Learning). Cơ chế này hỗ trợ mô hình học các mối quan hệ giữa những mẫu dữ liệu không nhãn và thích nghi với các nhiệm vụ khám phá lớp mới qua nhiều giai đoạn.
+
+MetaGCD cung cấp cơ sở quan trọng cho việc xây dựng giao thức đánh giá học liên tục, trong đó hiệu quả của mô hình cần được xem xét đồng thời trên các lớp cũ và các lớp mới.
+
+Trong phạm vi đồ án, nghiên cứu kế thừa định hướng đánh giá của C-GCD nhưng tập trung vào việc cải thiện thành phần phân cụm xác suất thay vì trực tiếp phát triển cơ chế học meta hoặc cập nhật biểu diễn đặc trưng.
+
+
+
+\section{Phương pháp VB-CGCD của Dai và Chauhan (2025)}
+
+Dai và Chauhan (2025), trong công trình \textit{Continual Generalized Category Discovery: Learning and Forgetting from a Bayesian Perspective} \cite{pmlr-v267-dai25a}, nghiên cứu bài toán khám phá lớp mới trong môi trường học liên tục dưới góc nhìn xác suất Bayesian.
+
+Công trình tập trung phân tích những thách thức liên quan đến quá trình học lớp mới và duy trì kiến thức cũ, bao gồm hiện tượng thiên lệch dự đoán về các lớp đã biết, sai lệch trong quá trình tạo nhãn giả và sự mất cân bằng giữa khả năng học kiến thức mới với khả năng bảo toàn kiến thức trước đó.
+
+Trên cơ sở đó, nhóm tác giả đề xuất phương pháp Variational Bayes Continual Generalized Category Discovery (VB-CGCD), kết hợp suy diễn biến phân (Variational Inference) với cơ chế phân loại có xem xét thông tin hiệp phương sai của phân phối đặc trưng.
+
+Thay vì chỉ sử dụng vector trung tâm để biểu diễn mỗi lớp, phương pháp khai thác thêm thông tin về cấu trúc phân phối của dữ liệu thông qua các tham số của phân phối Gaussian đa biến. Việc sử dụng thông tin hiệp phương sai cho phép mô hình xem xét mức độ phân tán và mối quan hệ giữa các chiều đặc trưng trong quá trình phân loại.
+
+Trong pipeline VB-CGCD được sử dụng làm baseline của đồ án, Gaussian Mixture Model (GMM) đóng vai trò phân cụm các đặc trưng và hỗ trợ quá trình tạo nhãn giả. Những nhãn giả này được sử dụng trong quá trình học các lớp mới và cập nhật bộ phân loại.
+
+Tuy nhiên, chất lượng ước lượng ma trận hiệp phương sai trong GMM có thể phụ thuộc đáng kể vào số chiều đặc trưng, số lượng mẫu hỗ trợ và cấu trúc phân phối của từng thành phần Gaussian.
+
+Đặc biệt, trong dữ liệu kiểm tra ngoại quan, số lượng mẫu lỗi giữa các lớp có thể chênh lệch đáng kể. Việc sử dụng một dạng ma trận hiệp phương sai cố định cho tất cả các thành phần Gaussian có thể chưa phù hợp với đặc điểm của từng cụm dữ liệu.
+
+Do đó, đồ án lựa chọn VB-CGCD làm kiến trúc nền tảng và tập trung khảo sát khả năng cải tiến thành phần GMM thông qua cơ chế ước lượng ma trận hiệp phương sai thích ứng. Mục tiêu là kiểm chứng liệu sự thay đổi tại bước phân cụm có thể cải thiện chất lượng nhãn giả và hiệu quả của toàn bộ pipeline học liên tục hay không.
+
+
+
+\section{Nghiên cứu của Ledoit và Wolf (2004) về ước lượng ma trận hiệp phương sai}
+
+Trong công trình \textit{A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices}, Ledoit và Wolf (2004) \cite{LedoitWolf2004} đề xuất phương pháp co rút ma trận hiệp phương sai (Covariance Shrinkage) nhằm khắc phục tình trạng ma trận hiệp phương sai mẫu thiếu ổn định trong không gian dữ liệu nhiều chiều.
+
+Khi số chiều đặc trưng lớn so với số lượng mẫu quan sát, ma trận hiệp phương sai mẫu có thể có tính điều kiện kém, sai số ước lượng lớn hoặc không khả nghịch. Những hạn chế này ảnh hưởng đến các phương pháp thống kê cần sử dụng ma trận hiệp phương sai và ma trận nghịch đảo tương ứng.
+
+Để giải quyết vấn đề trên, Ledoit và Wolf xây dựng bộ ước lượng dựa trên sự kết hợp tuyến tính giữa ma trận hiệp phương sai mẫu và ma trận mục tiêu. Dạng tổng quát của Linear Covariance Shrinkage được biểu diễn như sau:
+
+\begin{equation}
+    \widehat{\Sigma}
+    =
+    (1-\lambda)S+\lambda T,
+    \label{eq:linear_shrinkage}
+\end{equation}
+
+trong đó:
+
+\begin{itemize}
+    \item $S$ là ma trận hiệp phương sai mẫu;
+    \item $T$ là ma trận mục tiêu (Target Matrix);
+    \item $\lambda \in [0,1]$ là hệ số điều chỉnh mức độ shrinkage.
+\end{itemize}
+
+Trong bộ ước lượng của Ledoit và Wolf, ma trận mục tiêu có dạng ma trận đơn vị được nhân với hệ số tỷ lệ:
+
+\begin{equation}
+    T = \mu I,
+    \qquad
+    \mu = \frac{\operatorname{tr}(S)}{d},
+\end{equation}
+
+với $d$ là số chiều đặc trưng.
+
+Hệ số shrinkage được xác định dựa trên tiêu chí giảm sai số ước lượng ma trận hiệp phương sai. Công trình cho thấy phương pháp có thể cải thiện tính điều kiện và độ chính xác của bộ ước lượng, đặc biệt trong những bài toán có số chiều lớn.
+
+Đối với đồ án, nguyên lý Linear Covariance Shrinkage cung cấp cơ sở để kết hợp thông tin từ Full Covariance với một ma trận mục tiêu có cấu trúc đơn giản hơn.
+
+Tuy nhiên, thay vì sử dụng ma trận đơn vị được nhân với hệ số tỷ lệ như trong công trình gốc, SACM-GMM lựa chọn ma trận đường chéo của covariance mẫu làm ma trận mục tiêu. Cách lựa chọn này nhằm giữ lại phương sai riêng của từng chiều đặc trưng, đồng thời điều chỉnh mức độ sử dụng thông tin tương quan giữa các chiều.
+
+
+
+\section{Nghiên cứu của Schäfer và Strimmer (2005) về Covariance Shrinkage trên dữ liệu nhiều chiều}
+
+Schäfer và Strimmer (2005), trong công trình \textit{A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics} \cite{SchaferStrimmer2005}, tiếp tục phát triển phương pháp ước lượng ma trận hiệp phương sai dựa trên kỹ thuật shrinkage.
+
+Nghiên cứu tập trung vào những bài toán có số lượng biến lớn nhưng số mẫu quan sát hạn chế, trong đó các bộ ước lượng covariance và correlation truyền thống có thể không đạt được độ ổn định cần thiết.
+
+Trên cơ sở nguyên lý shrinkage của Ledoit và Wolf, nhóm tác giả xây dựng phương pháp xác định cường độ shrinkage bằng công thức phân tích. Cách tiếp cận này giúp giảm phụ thuộc vào các thủ tục lựa chọn tham số có chi phí tính toán cao.
+
+Phương pháp được ứng dụng vào bài toán suy luận mạng lưới liên kết giữa các gene, cho thấy hiệu quả trong các thực nghiệm mô phỏng và trên dữ liệu biểu hiện gene thực tế.
+
+Một nhận định quan trọng có thể rút ra từ công trình là mức độ shrinkage cần được xem xét dựa trên đặc điểm thống kê của dữ liệu và độ tin cậy của các tham số cần ước lượng.
+
+Đối với SACM-GMM, nghiên cứu này cung cấp cơ sở tham khảo cho việc điều chỉnh mức độ sử dụng thông tin covariance giữa các thành phần Gaussian. Tuy nhiên, thay vì xác định hệ số shrinkage bằng công thức tối ưu hóa sai số ước lượng như công trình gốc, đồ án khảo sát một quy tắc thích ứng dựa trên lượng dữ liệu hỗ trợ và số chiều đặc trưng.
+
+Quy tắc này được xây dựng nhằm đơn giản hóa quá trình tính toán và hỗ trợ việc phân tích ảnh hưởng của mức shrinkage đến chất lượng phân cụm. Tính hiệu quả của quy tắc cần được kiểm chứng thông qua thực nghiệm.
+
+
+\section{Nghiên cứu của Halbe và cộng sự (2013) về Regularized Gaussian Mixture Model}
+
+Trong công trình \textit{Regularized Mixture Density Estimation with an Analytical Setting of Shrinkage Intensities}, Halbe, Bortman và Aladjem (2013) \cite{Halbe2013} đề xuất phương pháp Regularized Gaussian Mixture Model (RGMM) nhằm cải thiện độ chính xác của quá trình ước lượng mật độ xác suất bằng Gaussian Mixture Model.
+
+Một trong những khó khăn của GMM truyền thống là việc ước lượng ma trận hiệp phương sai riêng cho từng thành phần Gaussian, đặc biệt khi dữ liệu có số chiều lớn hoặc số lượng mẫu hỗ trợ cho từng thành phần còn hạn chế.
+
+Để giải quyết vấn đề này, nhóm tác giả tích hợp kỹ thuật covariance shrinkage vào thuật toán Expectation--Maximization (EM), đồng thời sử dụng bộ ước lượng shrinkage dạng phân tích dựa trên nguyên lý Ledoit--Wolf để điều chỉnh các ma trận hiệp phương sai.
+
+Kết quả thực nghiệm trên dữ liệu mô phỏng và dữ liệu thực cho thấy RGMM có khả năng cải thiện hiệu quả ước lượng mật độ xác suất so với các phương pháp đối chứng được khảo sát.
+
+Công trình có mối liên hệ trực tiếp với SACM-GMM vì cả hai phương pháp đều hướng đến việc cải thiện quá trình ước lượng covariance của từng thành phần Gaussian thông qua kỹ thuật shrinkage trong quy trình EM.
+
+Tuy nhiên, RGMM tập trung vào việc xây dựng bộ ước lượng shrinkage phục vụ bài toán ước lượng mật độ xác suất. Trong khi đó, SACM-GMM trong đồ án khảo sát một quy tắc điều chỉnh trọng số covariance dựa trên tỷ lệ giữa số mẫu hỗ trợ của từng thành phần Gaussian và số chiều đặc trưng.
+
+Bên cạnh mục tiêu cải thiện chất lượng phân cụm, SACM-GMM còn được tích hợp vào pipeline VB-CGCD nhằm đánh giá ảnh hưởng của cơ chế covariance thích ứng đến chất lượng nhãn giả, khả năng học lớp mới và khả năng duy trì kiến thức cũ qua các giai đoạn học liên tục.
+
+Sự khác biệt về quy tắc xác định hệ số shrinkage và mục tiêu thực nghiệm tạo cơ sở cho hướng nghiên cứu của đồ án. Tuy nhiên, việc tích hợp shrinkage vào GMM và EM đã được nghiên cứu trước đó. Vì vậy, đồ án không xem đây là một đóng góp hoàn toàn mới về nguyên lý thuật toán, mà tập trung đề xuất và kiểm chứng một quy tắc covariance thích ứng cụ thể trong bối cảnh khám phá lớp mới.
+
+Việc xác lập tính mới về mặt thuật toán cần tiếp tục được xem xét thông qua đối chiếu chi tiết với các bộ ước lượng covariance trong RGMM và những phương pháp regularized GMM có liên quan.
+
+
+\section{Tổng hợp các công trình liên quan và khoảng trống nghiên cứu}
+
+Thông qua việc khảo sát các công trình nghiên cứu liên quan, có thể xác định hai hướng nghiên cứu chính làm cơ sở cho phương pháp đề xuất trong đồ án.
+
+Hướng nghiên cứu thứ nhất tập trung vào bài toán khám phá lớp mới và học liên tục, bao gồm NCD, GCD, MetaGCD và VB-CGCD. Các công trình này cho thấy tầm quan trọng của chất lượng biểu diễn đặc trưng, chất lượng phân cụm và cơ chế học từ dữ liệu không nhãn đối với khả năng khám phá các lớp mới.
+
+Hướng nghiên cứu thứ hai tập trung vào việc cải thiện quá trình ước lượng ma trận hiệp phương sai trong không gian dữ liệu nhiều chiều. Các công trình của Ledoit và Wolf, Schäfer và Strimmer, Halbe và cộng sự cung cấp cơ sở lý thuyết và thực nghiệm cho việc sử dụng covariance shrinkage nhằm giảm sai số ước lượng và cải thiện độ ổn định của mô hình xác suất.
+
+Trong bối cảnh VB-CGCD được áp dụng cho dữ liệu kiểm tra ngoại quan, các thành phần Gaussian có thể có số lượng mẫu hỗ trợ và cấu trúc phân phối khác nhau. Điều này đặt ra câu hỏi liệu việc sử dụng một dạng covariance cố định có phù hợp với tất cả các thành phần Gaussian và tất cả các giai đoạn học tăng dần hay không.
+
+Từ đó, đồ án tập trung khảo sát các câu hỏi nghiên cứu sau:
+
+\begin{enumerate}
+    \item Full Covariance và Diagonal Covariance ảnh hưởng như thế nào đến chất lượng phân cụm trong các giai đoạn học tăng dần?
+
+    \item Việc điều chỉnh mức shrinkage dựa trên số mẫu hỗ trợ và số chiều đặc trưng của từng thành phần Gaussian có thể cải thiện chất lượng phân cụm hay không?
+
+    \item Tham số shrinkage và điều kiện khởi tạo ảnh hưởng như thế nào đến hiệu quả và độ ổn định của phương pháp?
+
+    \item Sự cải thiện chất lượng phân cụm có được chuyển hóa thành sự cải thiện chất lượng nhãn giả và hiệu quả phân loại end-to-end trong pipeline VB-CGCD hay không?
+\end{enumerate}
+
+Để khảo sát các câu hỏi trên, đồ án đề xuất phương pháp Support-Adaptive Covariance Modeling for Gaussian Mixture Model (SACM-GMM).
+
+Phương pháp kế thừa nguyên lý Linear Covariance Shrinkage và xây dựng một quy tắc điều chỉnh trọng số covariance theo lượng dữ liệu hỗ trợ của từng thành phần Gaussian.
+
+Đóng góp chính của đồ án tập trung vào việc xây dựng quy tắc thích ứng, triển khai thực nghiệm đối chứng và phân tích tác động của cơ chế này đối với bài toán khám phá lớp mới trong môi trường học liên tục. Việc đánh giá được thực hiện ở cả cấp độ phân cụm độc lập và cấp độ tích hợp toàn bộ pipeline VB-CGCD trên dữ liệu lỗi ngoại quan.

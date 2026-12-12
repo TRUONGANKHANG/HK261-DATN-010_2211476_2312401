@@ -1,0 +1,65 @@
+\begin{thebibliography}{10}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Han et~al.(2022)Han, Rebuffi, Ehrhardt, Vedaldi, and Zisserman]{9464163}
+Kai Han, Sylvestre-Alvise Rebuffi, Sébastien Ehrhardt, Andrea Vedaldi, and Andrew Zisserman.
+\newblock Autonovel: Automatically discovering and learning novel visual categories.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 44\penalty0 (10):\penalty0 6767--6781, 2022.
+\newblock \doi{10.1109/TPAMI.2021.3091944}.
+
+\bibitem[Vaze et~al.(2022)Vaze, Han, Vedaldi, and Zisserman]{Vaze_2022_CVPR}
+Sagar Vaze, Kai Han, Andrea Vedaldi, and Andrew Zisserman.
+\newblock Generalized category discovery.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 7492--7501, 2022.
+\newblock \doi{10.1109/CVPR52688.2022.00734}.
+
+\bibitem[Wu et~al.(2023)Wu, Chi, Wang, and Feng]{Wu_2023_ICCV}
+Yanan Wu, Zhixiang Chi, Yang Wang, and Songhe Feng.
+\newblock Metagcd: Learning to continually learn in generalized category discovery.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, pages 1655--1665, October 2023.
+
+\bibitem[Dai and Chauhan(2025)]{pmlr-v267-dai25a}
+Hao Dai and Jagmohan Chauhan.
+\newblock Continual generalized category discovery: Learning and forgetting from a bayesian perspective.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning}, volume 267 of \emph{Proceedings of Machine Learning Research}, pages 11884--11903. PMLR, 2025.
+\newblock URL \url{https://proceedings.mlr.press/v267/dai25a.html}.
+
+\bibitem[Ledoit and Wolf(2004)]{LedoitWolf2004}
+Olivier Ledoit and Michael Wolf.
+\newblock A well-conditioned estimator for large-dimensional covariance matrices.
+\newblock \emph{Journal of Multivariate Analysis}, 88\penalty0 (2):\penalty0 365--411, 2004.
+\newblock \doi{10.1016/S0047-259X(03)00096-4}.
+
+\bibitem[Sch{\"a}fer and Strimmer(2005)]{SchaferStrimmer2005}
+Juliane Sch{\"a}fer and Korbinian Strimmer.
+\newblock A shrinkage approach to large-scale covariance matrix estimation and implications for functional genomics.
+\newblock \emph{Statistical Applications in Genetics and Molecular Biology}, 4\penalty0 (1), 2005.
+\newblock \doi{10.2202/1544-6115.1175}.
+
+\bibitem[Halbe et~al.(2013)Halbe, Bortman, and Aladjem]{Halbe2013}
+Zohar Halbe, Maria Bortman, and Mayer Aladjem.
+\newblock Regularized mixture density estimation with an analytical setting of shrinkage intensities.
+\newblock \emph{IEEE Transactions on Neural Networks and Learning Systems}, 2013.
+\newblock \doi{10.1109/TNNLS.2012.2234477}.
+
+\bibitem[Krizhevsky(2009)]{Krizhevsky09learningmultiple}
+Alex Krizhevsky.
+\newblock Learning multiple layers of features from tiny images.
+\newblock Technical report, 2009.
+
+\bibitem[Le and Yang(2015)]{Le2015TinyIV}
+Ya~Le and Xuan~S. Yang.
+\newblock Tiny imagenet visual recognition challenge.
+\newblock 2015.
+\newblock URL \url{https://api.semanticscholar.org/CorpusID:16664790}.
+
+\bibitem[Wah et~al.(2011)Wah, Branson, Welinder, Perona, and Belongie]{WahCUB_200_2011}
+C.~Wah, S.~Branson, P.~Welinder, P.~Perona, and S.~Belongie.
+\newblock The {C}altech-{UCSD} birds-200-2011 dataset.
+\newblock Technical Report CNS-TR-2011-001, California Institute of Technology, 2011.
+
+\end{thebibliography}

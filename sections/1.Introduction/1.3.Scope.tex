@@ -1,0 +1,24 @@
+
+\section{Phạm vi}
+
+Nghiên cứu tập trung vào bài toán khám phá lớp mới trong môi trường học liên tục, hướng đến ứng dụng trong các hệ thống kiểm tra ngoại quan công nghiệp. Phạm vi nghiên cứu được xác định cụ thể như sau:
+
+\begin{itemize}
+    \item \textbf{Phạm vi bài toán:} Nghiên cứu tập trung vào bài toán Continual Generalized Category Discovery (C-GCD), trong đó mô hình cần khám phá các lớp mới từ dữ liệu không được gán nhãn qua từng giai đoạn, đồng thời duy trì khả năng nhận diện các lớp đã học trước đó.
+
+    \item \textbf{Phạm vi dữ liệu:} Thực nghiệm chính được tiến hành trên bộ dữ liệu GC10-DET, bao gồm 10 lớp lỗi bề mặt kim loại, được tổ chức theo giao thức học tăng dần 4--2--2--2. Các mẫu dữ liệu được tạo bằng cách cắt vùng lỗi từ các bounding box có sẵn. Bộ dữ liệu NEU-DET được xem xét trong định hướng mở rộng và kiểm chứng khả năng tổng quát hóa của phương pháp.
+
+    \item \textbf{Phạm vi kiến trúc mô hình:} Nghiên cứu sử dụng VB-CGCD làm phương pháp nền tảng và DINO-ViT-B/16 làm bộ trích xuất đặc trưng. Backbone được giữ cố định trong quá trình thực nghiệm. Đặc trưng đầu ra có 768 chiều, được giảm xuống 64 chiều cho thành phần phân cụm và 384 chiều cho bộ phân loại thông qua Principal Component Analysis (PCA).
+
+    \item \textbf{Phạm vi cải tiến thuật toán:} Phương pháp đề xuất SACM-GMM tập trung cải tiến bước ước lượng ma trận hiệp phương sai trong thuật toán Expectation--Maximization (EM) của GMM. Nghiên cứu không tập trung thay đổi kiến trúc backbone, cơ chế trích xuất đặc trưng hoặc cấu trúc của bộ phân loại MNGMM.
+
+    \item \textbf{Phạm vi khảo sát:} Nghiên cứu xem xét ảnh hưởng của Full Covariance, Diagonal Covariance và cơ chế covariance thích ứng đến chất lượng phân cụm. Đồng thời, nghiên cứu khảo sát ảnh hưởng của tham số shrinkage $\tau$, số mẫu hiệu dụng $N_k$, điều kiện khởi tạo và phương pháp lựa chọn tham số không giám sát.
+
+    \item \textbf{Phạm vi đánh giá:} Phương pháp được đánh giá ở hai cấp độ: chất lượng phân cụm độc lập và hiệu quả của toàn bộ pipeline VB-CGCD sau khi tích hợp SACM-GMM. Các chỉ số đánh giá bao gồm ACC, NMI, ARI đối với bài toán phân cụm và All Accuracy, Old Accuracy, Novel Accuracy, S0 Accuracy đối với bài toán học tăng dần.
+
+    \item \textbf{Phạm vi giao thức thực nghiệm:} Nghiên cứu khảo sát kết quả trên nhiều giá trị random seed nhằm đánh giá mức độ ổn định của phương pháp. Pipeline thực nghiệm hiện tại vẫn kế thừa cơ chế Hungarian matching sử dụng nhãn thật của các lớp novel trong bước căn chỉnh nhãn. Do đó, kết quả được xem xét trong giới hạn của giao thức hiện tại, chưa đại diện cho một hệ thống khám phá lớp mới hoàn toàn không giám sát trong thực tế.
+
+    \item \textbf{Giới hạn ứng dụng:} Nghiên cứu tập trung vào phân cụm và phân loại các vùng lỗi ngoại quan đã được xác định trước, không bao gồm bài toán phát hiện vị trí lỗi (Object Detection), phân đoạn vùng lỗi (Segmentation), triển khai hệ thống kiểm tra ngoại quan thời gian thực hoặc tích hợp trực tiếp vào dây chuyền sản xuất công nghiệp.
+\end{itemize}
+
+Trong phạm vi trên, nghiên cứu hướng đến kiểm chứng tính khả thi của cơ chế ước lượng hiệp phương sai thích ứng trong GMM và phân tích mối quan hệ giữa chất lượng phân cụm, chất lượng nhãn giả và hiệu quả học liên tục. Việc xây dựng một hệ thống kiểm tra ngoại quan hoàn chỉnh được xem là hướng phát triển tiếp theo của đề tài.

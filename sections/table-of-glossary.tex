@@ -1,0 +1,25 @@
+\chapter*{Bảng thuật ngữ}
+\addcontentsline{toc}{chapter}{Bảng thuật ngữ}
+
+\begin{enumerate}
+    \item \textbf{C-GCD (Continual Generalized Category Discovery):} Bài toán học liên tục khám phá danh mục tổng quát trên luồng dữ liệu trực tuyến không gán nhãn.
+    \item \textbf{VB-CGCD (Variational Bayesian Continual GCD):} Phương pháp mỏ neo nền tảng sử dụng lý thuyết xác suất Bayesian biến phân để mô hình hóa hình dáng cụm.
+    \item \textbf{SVI (Stochastic Variational Inference):} Thuật toán suy diễn biến phân ngẫu nhiên dùng để tối ưu hóa xấp xỉ các tham số hậu nghiệm của phân phối Gauss.
+    \item \textbf{MLE (Maximum Likelihood Estimation):} Phương pháp ước lượng hợp lý cực đại, mục tiêu cốt lõi của chu trình huấn luyện tham số định thức Slearning.
+    \item \textbf{ELBO (Evidence Lower Bound):} Hàm chặn dưới bằng chứng, mục tiêu tối ưu hóa lõi để sai số phân phối tiệm cận về phân phối thực nghiệm.
+    \item \textbf{MVN (Multivariate Normal Distribution):} Phân phối chuẩn đa biến, cấu trúc toán học dùng để bóc tách và bao bọc hình học cụm thông qua cặp tham số $(\boldsymbol{\mu}, \boldsymbol{\Sigma})$.
+    \item \textbf{Bias (Prediction Bias):} Hiện tượng mô hình quá tự tin vào các lớp cũ đã học có giám sát ngoại tuyến, gây lệch ranh giới quyết định và dự đoán sai các mẫu lớp mới thành lớp cũ.
+    \item \textbf{Bias Gap (Prediction Bias Gap):} Đại lượng đo lường độ lệch pha phân phối xác suất đầu ra giữa quần thể danh mục lớp cũ và các danh mục lớp mới.
+    \item \textbf{Log-Boost (Logarithmic Likelihood Boost):} Cơ chế dãn dải thích ứng đề xuất để bổ sung lực đẩy bias trực tiếp vào không gian thế năng log-likelihood âm cao chiều.
+    \item \textbf{Entropy:} Đại lượng toán học dùng để lượng hóa mức độ hỗn loạn hoặc tính không chắc chắn của phân phối xác suất đầu ra trên các cụm danh mục.
+    \item \textbf{Global Entropy Penalty:} Nhân tố phạt entropy phân bổ toàn cục được nhúng vào hàm mục tiêu nhằm ép các tâm cụm lớp mới tự động giãn cách, chống sụp đổ mật độ dữ liệu.
+    \item \textbf{Jitter (Jitter Regularization):} Cơ chế điều hòa nhiễu đối xứng cộng mảng đơn vị tỷ lệ nhằm bảo toàn thuộc tính xác định dương của ma trận hiệp phương sai.
+    \item \textbf{Slearning (Structure Learning):} Giai đoạn học cấu trúc xác suất parametric của phân phối Gauss đa biến dựa trên các tham số đã đóng băng backbone.
+    \item \textbf{Flearning (Feature Learning):} Giai đoạn học trích xuất đặc trưng hình cầu cao chiều bậc hai ($L_2$) từ mạng xương sống Vision Transformer.
+    \item \textbf{MAML (Model-Agnostic Meta-Learning):} Khung toán học học meta tối ưu hóa hai tầng dùng để tìm bộ tham số khởi mỏ neo ban đầu $\theta^*$.
+    \item \textbf{Prototype Replay (Generative Replay):} Cơ chế tái hiện mẫu đệm bằng cách sinh mẫu ngẫu nhiên từ phân phối Gauss của các lớp cũ trong quá khứ nhằm chống quên tri thức.
+    \item \textbf{Hardness-aware Sampling:} Kỹ thuật lấy mẫu dựa trên độ khó hình học (tính toán qua độ tương đồng Cosine giữa các tâm cụm) để ưu tiên tái hiện các lớp dễ bị xóa nhòa tri thức.
+    \item \textbf{Early Stopping (Covariance-based Early Stopping):} Cơ chế chủ động ngắt sớm tiến trình tối ưu hóa dựa trên tốc độ co dãn định thức của ma trận hiệp phương sai nhằm chống hiện tượng quá khớp (overfitting).
+    \item \textbf{Determinant (Matrix Determinant):} Định thức của ma trận hiệp phương sai, đại lượng dùng để đo lường thể tích hình học và mức độ phân tán không gian của một cụm danh mục.
+    \item \textbf{JAX/NumPyro Store:} Hệ thống thư viện tính toán hiệu năng cao và lập trình xác suất giúp tự động hóa tính toán gradient song song trên phần cứng gia tốc.
+\end{enumerate}

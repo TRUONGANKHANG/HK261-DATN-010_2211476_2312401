@@ -1,0 +1,1121 @@
+
+\section{Phân tích bài toán và thiết lập thực nghiệm ban đầu}
+
+Trước khi xây dựng phương pháp SACM-GMM, nghiên cứu tiến hành khảo sát thành phần phân cụm Gaussian Mixture Model (GMM) trong pipeline VB-CGCD nhằm xác định những hạn chế của cơ chế ước lượng ma trận hiệp phương sai trong môi trường học liên tục.
+
+Quá trình thực nghiệm được tổ chức theo hướng phân tích vấn đề, xây dựng giả thuyết, phát triển phương pháp và kiểm chứng thực nghiệm. Thay vì lựa chọn trực tiếp một cơ chế covariance thích ứng, nghiên cứu trước tiên đánh giá ảnh hưởng của các dạng covariance truyền thống, từ đó xác định cơ sở thực nghiệm cho việc xây dựng SACM-GMM.
+
+\subsection{Bộ dữ liệu thực nghiệm}
+
+Để kiểm chứng phương pháp trong bối cảnh kiểm tra ngoại quan, nghiên cứu lựa chọn GC10-DET làm bộ dữ liệu thực nghiệm ban đầu.
+
+GC10-DET bao gồm 10 lớp lỗi bề mặt kim loại, với sự khác biệt về hình dạng, kích thước, kết cấu và số lượng mẫu giữa các lớp.
+
+Trong phạm vi nghiên cứu, các vùng lỗi được trích xuất từ những bounding box có sẵn để tạo thành các mẫu ảnh phục vụ bài toán phân cụm và phân loại.
+
+Quá trình phân chia dữ liệu được thực hiện theo ảnh nguồn nhằm hạn chế trường hợp các vùng lỗi xuất phát từ cùng một ảnh xuất hiện đồng thời trong tập huấn luyện và tập kiểm tra.
+
+Việc lựa chọn GC10-DET nhằm cung cấp một môi trường thực nghiệm phù hợp với bài toán kiểm tra ngoại quan. Tuy nhiên, kiến trúc và công thức của SACM-GMM không phụ thuộc trực tiếp vào bộ dữ liệu này.
+
+Phương pháp được thiết kế để có thể áp dụng trên những tập dữ liệu khác có biểu diễn đặc trưng phù hợp với mô hình hỗn hợp Gaussian.
+
+
+\subsection{Giao thức học tăng dần}
+
+Bộ dữ liệu được tổ chức theo giao thức học tăng dần:
+
+\[
+    4 \longrightarrow 2 \longrightarrow 2 \longrightarrow 2
+\]
+
+Quá trình học bao gồm bốn giai đoạn:
+
+\begin{itemize}
+    \item \textbf{Stage 0:} Huấn luyện mô hình trên bốn lớp cơ sở có nhãn.
+
+    \item \textbf{Stage 1:} Bổ sung hai lớp mới và các mẫu thuộc bốn lớp đã học.
+
+    \item \textbf{Stage 2:} Bổ sung hai lớp mới và các mẫu thuộc sáu lớp đã học.
+
+    \item \textbf{Stage 3:} Bổ sung hai lớp cuối cùng và các mẫu thuộc tám lớp đã học.
+\end{itemize}
+
+Tại mỗi giai đoạn học tăng dần, 20 mẫu trên mỗi lớp cũ được đưa vào luồng dữ liệu thực nghiệm.
+
+Bảng~\ref{tab:gc10_stage_distribution} trình bày số lượng mẫu tại từng giai đoạn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phân bố dữ liệu theo các giai đoạn học tăng dần trên GC10-DET}
+    \label{tab:gc10_stage_distribution}
+
+    \small
+    \begin{tabular}{lrrrr}
+        \hline
+        \textbf{Thành phần}
+        & \textbf{S0}
+        & \textbf{S1}
+        & \textbf{S2}
+        & \textbf{S3} \\
+        \hline
+
+        Số lớp bổ sung
+        & 4 & 2 & 2 & 2 \\
+
+        Tổng số lớp
+        & 4 & 6 & 8 & 10 \\
+
+        Mẫu base/novel train
+        & 570 & 823 & 245 & 120 \\
+
+        Mẫu old trong luồng
+        & 0 & 80 & 120 & 160 \\
+
+        Tổng số mẫu train
+        & 570 & 903 & 365 & 280 \\
+
+        Mẫu test lớp bổ sung
+        & 318 & 276 & 80 & 44 \\
+
+        Tổng số mẫu test
+        & 318 & 594 & 674 & 718 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Có thể nhận thấy số lượng mẫu thuộc các lớp mới thay đổi đáng kể giữa các giai đoạn.
+
+Stage 1 có 823 mẫu thuộc hai lớp mới, trong khi Stage 2 và Stage 3 lần lượt chỉ có 245 và 120 mẫu.
+
+Sự khác biệt này tạo ra những điều kiện ước lượng covariance khác nhau, phù hợp với mục tiêu khảo sát ảnh hưởng của lượng dữ liệu hỗ trợ đến chất lượng phân cụm.
+
+
+\subsection{Không gian biểu diễn đặc trưng}
+
+Đặc trưng hình ảnh được trích xuất bằng bộ DINO-ViT-B/16 đã được tiền huấn luyện.
+
+Bộ trích xuất đặc trưng được giữ cố định trong quá trình thực nghiệm nhằm tập trung đánh giá ảnh hưởng của thành phần phân cụm.
+
+Vector đặc trưng ban đầu có số chiều:
+
+\[
+    D=768
+\]
+
+Trong các thực nghiệm khảo sát ban đầu, nghiên cứu sử dụng trực tiếp đặc trưng 768 chiều để đánh giá Full-GMM và Diagonal-GMM.
+
+Ở các thực nghiệm phát triển SACM-GMM tiếp theo, PCA được sử dụng để giảm đặc trưng xuống 64 chiều nhằm giảm độ phức tạp của quá trình ước lượng covariance.
+
+Đối với bộ phân loại trong pipeline VB-CGCD, không gian đặc trưng 384 chiều được sử dụng.
+
+Như vậy, nghiên cứu xem xét ba không gian đặc trưng:
+
+\begin{itemize}
+    \item Đặc trưng ban đầu: 768 chiều.
+
+    \item Đặc trưng phục vụ phân cụm: PCA 64 chiều.
+
+    \item Đặc trưng phục vụ phân loại: PCA 384 chiều.
+\end{itemize}
+
+Việc so sánh các phương pháp phân cụm trong từng nhóm thực nghiệm được thực hiện trên cùng không gian đặc trưng nhằm hạn chế ảnh hưởng của sự khác biệt về số chiều.
+
+
+\subsection{Các phương pháp đối chứng}
+
+Nghiên cứu sử dụng ba phương pháp phân cụm chính:
+
+\begin{enumerate}
+    \item \textbf{Full-GMM:} Gaussian Mixture Model sử dụng ma trận hiệp phương sai đầy đủ.
+
+    \item \textbf{Diagonal-GMM:} Gaussian Mixture Model sử dụng ma trận hiệp phương sai đường chéo.
+
+    \item \textbf{SACM-GMM:} Gaussian Mixture Model tích hợp cơ chế covariance thích ứng được đề xuất.
+\end{enumerate}
+
+Ngoài ra, nghiên cứu khảo sát SACM-GMM với nhiều giá trị tham số shrinkage $\tau$ nhằm đánh giá ảnh hưởng của mức độ sử dụng thông tin hiệp phương sai đến kết quả phân cụm.
+
+Các chỉ số ACC, NMI và ARI được sử dụng để đánh giá chất lượng phân cụm trên các mẫu thuộc lớp mới.
+
+
+\section{Phân tích kết quả VB-CGCD theo từng giai đoạn học tăng dần}
+\label{sec:baseline_stage_analysis}
+
+\subsection{Kết quả khảo sát Baseline ban đầu}
+
+Trước khi thực hiện cải tiến thành phần GMM, nghiên cứu tiến hành khảo sát kết quả của pipeline VB-CGCD trên bộ dữ liệu GC10-DET.
+
+Mục tiêu của thực nghiệm này là xác định những giai đoạn mà mô hình gặp khó khăn trong quá trình học các lớp mới, từ đó lựa chọn thành phần cần phân tích sâu hơn.
+
+Bảng~\ref{tab:vbcgcd_stage_results} trình bày kết quả Baseline thu được trong giai đoạn khảo sát ban đầu.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả khảo sát ban đầu của Baseline VB-CGCD trên GC10-DET}
+    \label{tab:vbcgcd_stage_results}
+
+    \begin{tabular}{ccccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{All}
+        & \textbf{Old}
+        & \textbf{Novel}
+        & \textbf{S0} \\
+        \hline
+
+        0 & 100.00 & 100.00 & --    & 100.00 \\
+        1 & 94.44  & 93.40  & 95.65 & 93.40 \\
+        2 & 89.47  & 92.59  & 66.25 & 92.77 \\
+        3 & 88.72  & 89.02  & 84.09 & 92.45 \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Accuracy (\%).}
+\end{table}
+
+Kết quả trên được sử dụng để phân tích quá trình hình thành hướng nghiên cứu, không thay thế cho các thực nghiệm đối chứng end-to-end được trình bày trong chương tiếp theo.
+
+
+\subsection{Kết quả tại Stage 0}
+
+Tại Stage 0, mô hình được huấn luyện trên bốn lớp cơ sở và đạt độ chính xác 100\% trên tập kiểm tra tương ứng.
+
+Kết quả cho thấy bộ biểu diễn đặc trưng kết hợp với bộ phân loại có khả năng phân biệt tốt các lớp cơ sở trong cấu hình thực nghiệm được khảo sát.
+
+Tuy nhiên, kết quả tại Stage 0 chủ yếu phản ánh khả năng học trên tập dữ liệu có nhãn, chưa thể hiện khả năng khám phá các lớp mới trong môi trường học liên tục.
+
+
+\subsection{Kết quả tại Stage 1}
+
+Sau khi bổ sung hai lớp mới đầu tiên, All Accuracy đạt 94.44\%.
+
+Old Accuracy và Novel Accuracy lần lượt đạt 93.40\% và 95.65\%.
+
+Kết quả cho thấy mô hình vẫn duy trì khả năng phân loại tương đối tốt trên cả các lớp cũ và các lớp mới.
+
+Stage 1 cũng là giai đoạn có số lượng mẫu thuộc lớp mới lớn nhất trong ba giai đoạn học tăng dần, với tổng cộng 823 mẫu huấn luyện thuộc hai lớp mới.
+
+
+\subsection{Kết quả tại Stage 2}
+
+Tại Stage 2, All Accuracy giảm xuống 89.47\%.
+
+Đáng chú ý, Novel Accuracy giảm xuống còn 66.25\%, trong khi Old Accuracy vẫn đạt 92.59\%.
+
+Chênh lệch giữa Old Accuracy và Novel Accuracy được xác định:
+
+\[
+    92.59-66.25=26.34
+\]
+
+Tương ứng với 26.34 điểm phần trăm.
+
+Kết quả cho thấy mô hình gặp khó khăn đáng kể trong quá trình nhận diện các lớp mới tại Stage 2, mặc dù khả năng nhận diện các lớp cũ vẫn được duy trì ở mức tương đối cao.
+
+Mặt khác, số lượng mẫu thuộc hai lớp mới tại giai đoạn này lần lượt là 198 và 47 mẫu.
+
+Tỷ lệ giữa số lượng mẫu của hai lớp mới là:
+
+\[
+    \frac{198}{47}\approx4.21
+\]
+
+Điều này cho thấy sự mất cân bằng đáng kể về số lượng mẫu giữa hai lớp.
+
+Từ quan sát trên, nghiên cứu đặt ra giả thuyết rằng sự khác biệt về lượng dữ liệu hỗ trợ có thể ảnh hưởng đến quá trình ước lượng các tham số Gaussian, đặc biệt là ma trận hiệp phương sai trong thành phần GMM.
+
+Tuy nhiên, kết quả phân loại tại Stage 2 chưa đủ để khẳng định covariance hoặc mất cân bằng dữ liệu là nguyên nhân trực tiếp dẫn đến sự suy giảm Novel Accuracy.
+
+Do đó, cần thực hiện các thí nghiệm phân cụm độc lập để khảo sát giả thuyết này.
+
+
+\subsection{Kết quả tại Stage 3}
+
+Sau khi bổ sung hai lớp cuối cùng, All Accuracy đạt 88.72\%.
+
+Old Accuracy đạt 89.02\%, Novel Accuracy đạt 84.09\% và S0 Accuracy đạt 92.45\%.
+
+So với Stage 2, khả năng nhận diện các lớp mới được cải thiện. Tuy nhiên, độ chính xác tổng thể tiếp tục giảm khi số lượng lớp cần nhận diện tăng lên.
+
+Kết quả cho thấy hiệu quả học lớp mới không chỉ phụ thuộc vào số lượng mẫu hoặc số lượng lớp được bổ sung, mà còn có thể chịu ảnh hưởng bởi cấu trúc phân phối dữ liệu, chất lượng phân cụm và quá trình cập nhật bộ phân loại.
+
+
+\subsection{Nhận xét tổng hợp}
+
+Từ kết quả khảo sát Baseline, nghiên cứu ghi nhận các vấn đề sau:
+
+\begin{itemize}
+    \item Khả năng nhận diện các lớp mới thay đổi đáng kể giữa các giai đoạn học tăng dần.
+
+    \item Stage 2 có Novel Accuracy thấp hơn đáng kể so với các giai đoạn còn lại.
+
+    \item Số lượng mẫu và mức độ mất cân bằng giữa các lớp mới thay đổi theo từng giai đoạn.
+
+    \item All Accuracy không phản ánh đầy đủ những khó khăn trong quá trình nhận diện các lớp mới.
+\end{itemize}
+
+Các quan sát này đặt ra nhu cầu phân tích sâu hơn thành phần GMM, đặc biệt là ảnh hưởng của cơ chế ước lượng covariance đối với chất lượng phân cụm và quá trình tạo nhãn giả.
+
+Từ đó, nghiên cứu tiến hành so sánh Full Covariance và Diagonal Covariance trong các thực nghiệm tiếp theo.
+
+
+\section{Khảo sát ảnh hưởng của các dạng covariance trong GMM}
+
+\subsection{Thiết lập thực nghiệm}
+
+Nghiên cứu tiến hành so sánh Full-GMM và Diagonal-GMM trên đặc trưng DINO 768 chiều tại Stage 1, Stage 2 và Stage 3.
+
+Trong thực nghiệm này, GMM được fit trên đặc trưng của toàn bộ dữ liệu train tại từng giai đoạn, bao gồm cả các mẫu thuộc lớp cũ trong luồng dữ liệu.
+
+Chất lượng phân cụm được đánh giá trên các mẫu thuộc lớp mới thông qua ba chỉ số:
+
+\[
+    ACC,\qquad NMI,\qquad ARI
+\]
+
+Mục tiêu của thực nghiệm là xác định liệu Full Covariance có luôn mang lại chất lượng phân cụm tốt hơn Diagonal Covariance hay không.
+
+
+\subsection{Kết quả thực nghiệm}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả khảo sát ban đầu của Full-GMM và Diagonal-GMM trên đặc trưng 768 chiều}
+    \label{tab:initial_gmm_results}
+
+    \begin{tabular}{ccccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{Covariance}
+        & \textbf{ACC (\%)}
+        & \textbf{NMI}
+        & \textbf{ARI} \\
+        \hline
+
+        1 & Full
+        & \textbf{94.29}
+        & \textbf{0.7074}
+        & \textbf{0.7834} \\
+
+        1 & Diagonal
+        & 93.20
+        & 0.6397
+        & 0.7457 \\
+
+        \hline
+
+        2 & Full
+        & 71.02
+        & 0.1042
+        & 0.1548 \\
+
+        2 & Diagonal
+        & \textbf{71.84}
+        & \textbf{0.2867}
+        & \textbf{0.1878} \\
+
+        \hline
+
+        3 & Full
+        & \textbf{97.50}
+        & \textbf{0.8228}
+        & \textbf{0.9009} \\
+
+        3 & Diagonal
+        & 95.00
+        & 0.7511
+        & 0.8077 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Phân tích kết quả}
+
+Kết quả tại Stage 1 cho thấy Full-GMM đạt chất lượng phân cụm cao hơn Diagonal-GMM trên cả ba chỉ số ACC, NMI và ARI.
+
+Tương tự, tại Stage 3, Full-GMM đạt ACC 97.50\%, cao hơn Diagonal-GMM 2.50 điểm phần trăm.
+
+Các kết quả này cho thấy việc khai thác thông tin hiệp phương sai giữa các chiều đặc trưng có thể mang lại lợi ích đối với quá trình phân cụm.
+
+Tuy nhiên, tại Stage 2, kết quả có xu hướng ngược lại.
+
+Diagonal-GMM đạt ACC 71.84\%, cao hơn Full-GMM 0.82 điểm phần trăm. Đồng thời, NMI tăng từ 0.1042 lên 0.2867 và ARI tăng từ 0.1548 lên 0.1878.
+
+Mặc dù mức cải thiện ACC còn hạn chế, sự cải thiện đồng thời trên cả ba chỉ số cho thấy việc giảm mức độ sử dụng thông tin hiệp phương sai có thể phù hợp hơn trong một số điều kiện dữ liệu.
+
+Như vậy, trong phạm vi các thực nghiệm được khảo sát, Full Covariance không phải lúc nào cũng mang lại chất lượng phân cụm tốt nhất.
+
+Kết quả này cung cấp cơ sở thực nghiệm để nghiên cứu một cơ chế chuyển tiếp linh hoạt giữa Full Covariance và Diagonal Covariance.
+
+
+\section{Cơ sở thực nghiệm hình thành SACM-GMM}
+
+Từ kết quả khảo sát Full-GMM và Diagonal-GMM, nghiên cứu nhận thấy rằng việc lựa chọn cố định một dạng covariance cho tất cả các thành phần Gaussian có thể chưa phù hợp với sự thay đổi của dữ liệu trong môi trường học tăng dần.
+
+Full Covariance có khả năng mô hình hóa các cấu trúc phân phối phức tạp, nhưng quá trình ước lượng có thể gặp khó khăn khi lượng dữ liệu hỗ trợ còn hạn chế.
+
+Ngược lại, Diagonal Covariance giúp đơn giản hóa cấu trúc covariance, nhưng có thể loại bỏ những thông tin hiệp phương sai hữu ích cho quá trình phân cụm.
+
+Trên cơ sở đó, nghiên cứu hình thành giả thuyết:
+
+\begin{quote}
+Chất lượng phân cụm có thể được cải thiện bằng cách điều chỉnh mức độ sử dụng thông tin hiệp phương sai dựa trên lượng dữ liệu hỗ trợ tương đối của từng thành phần Gaussian.
+\end{quote}
+
+Giả thuyết này dẫn đến việc xây dựng phương pháp SACM-GMM, với cơ chế covariance thích ứng đã được trình bày chi tiết trong Chương 4.
+
+Cụ thể, thay vì sử dụng một hệ số shrinkage chung cho toàn bộ mô hình, SACM-GMM xác định hệ số riêng cho từng thành phần Gaussian dựa trên tổng responsibility và số chiều đặc trưng.
+
+Quá trình xây dựng phương pháp dựa trên các nhận định thực nghiệm và yêu cầu thiết kế, không xuất phát từ một chứng minh tối ưu hóa sai số covariance.
+
+Do đó, nghiên cứu tiếp tục thực hiện các thí nghiệm đối chứng để kiểm chứng mức độ phù hợp của quy tắc được đề xuất.
+
+
+\section{Thực nghiệm kiểm chứng SACM-GMM}
+
+\subsection{Thiết lập thực nghiệm}
+
+Sau khi xây dựng nguyên mẫu SACM-GMM, nghiên cứu tích hợp cơ chế covariance thích ứng vào bước cập nhật tham số của quy trình lặp dựa trên EM.
+
+Để giảm chi phí tính toán và thực hiện so sánh trong cùng không gian đặc trưng, PCA được áp dụng để giảm số chiều từ 768 xuống 64.
+
+Ba phương pháp được sử dụng trong thực nghiệm gồm:
+
+\begin{itemize}
+    \item Full-GMM.
+
+    \item Diagonal-GMM.
+
+    \item SACM-GMM với tham số $\tau=2$.
+\end{itemize}
+
+Giá trị $\tau=2$ được xem là một cấu hình khảo sát của phương pháp, không phải tham số tối ưu đã được xác lập cho mọi tập dữ liệu hoặc mọi giai đoạn.
+
+
+\subsection{Kết quả phân cụm trên tập train}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh chất lượng phân cụm trên tập train với PCA 64 chiều}
+    \label{tab:sacm_initial_comparison}
+
+    \begin{tabular}{cccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{Full-GMM}
+        & \textbf{Diag-GMM}
+        & \textbf{SACM-GMM} \\
+        \hline
+
+        1 & 95.26 & 77.76 & \textbf{95.38} \\
+        2 & 71.02 & \textbf{73.06} & 71.43 \\
+        3 & 97.50 & 91.67 & \textbf{99.17} \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Clustering Accuracy (\%).}
+\end{table}
+
+
+\subsection{Phân tích kết quả}
+
+Tại Stage 1, SACM-GMM đạt ACC 95.38\%, cao hơn Full-GMM 0.12 điểm phần trăm và cao hơn Diagonal-GMM 17.62 điểm phần trăm.
+
+Tại Stage 2, SACM-GMM đạt ACC 71.43\%, cải thiện nhẹ so với Full-GMM nhưng vẫn thấp hơn Diagonal-GMM.
+
+Kết quả này cho thấy mức shrinkage với $\tau=2$ chưa mang lại hiệu quả tốt nhất đối với cấu trúc dữ liệu tại Stage 2.
+
+Tại Stage 3, SACM-GMM đạt ACC 99.17\%, cao hơn Full-GMM 1.67 điểm phần trăm và cao hơn Diagonal-GMM 7.50 điểm phần trăm.
+
+Như vậy, cơ chế covariance thích ứng cho thấy khả năng cải thiện chất lượng phân cụm trong một số giai đoạn, nhưng chưa mang lại lợi ích đồng đều trên toàn bộ luồng dữ liệu.
+
+Kết quả trên cũng đặt ra câu hỏi về mức độ ảnh hưởng của tham số $\tau$ đối với từng cấu trúc dữ liệu.
+
+Do đó, nghiên cứu tiếp tục khảo sát nhiều giá trị $\tau$ trong thực nghiệm ablation.
+
+
+\section{Phân tích ảnh hưởng của tham số shrinkage}
+
+\subsection{Mục tiêu thực nghiệm}
+
+Tham số $\tau$ đóng vai trò điều chỉnh mức độ shrinkage trong SACM-GMM.
+
+Khi $\tau$ tăng, trọng số giữ lại Full Covariance giảm và ma trận hiệp phương sai tiến gần hơn về phía Diagonal Covariance.
+
+Nghiên cứu thực hiện Ablation Study nhằm xác định mức độ ảnh hưởng của tham số này đến chất lượng phân cụm tại các giai đoạn học tăng dần.
+
+
+\subsection{Thiết lập các cấu hình khảo sát}
+
+Các giá trị $\tau$ được khảo sát bao gồm:
+
+\[
+    \tau\in\{0,\;0.5,\;2,\;5,\;20\}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $\tau=0$: Tương ứng với Full Covariance có bổ sung regularization.
+
+    \item $\tau=0.5$: Mức shrinkage tương đối thấp.
+
+    \item $\tau=2$: Cấu hình shrinkage trung gian trong các phép thử.
+
+    \item $\tau=5$: Mức shrinkage cao hơn.
+
+    \item $\tau=20$: Mức shrinkage cao nhất trong tập tham số khảo sát.
+\end{itemize}
+
+Các cấu hình sử dụng cùng không gian đặc trưng PCA 64 chiều và cùng điều kiện khởi tạo trong từng phép thử.
+
+
+\subsection{Kết quả Ablation Study}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ảnh hưởng của tham số $\tau$ đến Clustering Accuracy trên tập train}
+    \label{tab:sacm_tau_ablation}
+
+    \begin{tabular}{cccc}
+        \hline
+        \textbf{$\tau$}
+        & \textbf{Stage 1}
+        & \textbf{Stage 2}
+        & \textbf{Stage 3} \\
+        \hline
+
+        0   & 95.14 & 70.61 & 97.50 \\
+        0.5 & 95.26 & 70.61 & 98.33 \\
+        2   & 95.38 & 71.43 & \textbf{99.17} \\
+        5   & 95.26 & 73.47 & 98.33 \\
+        20  & \textbf{96.60}
+            & \textbf{77.14}
+            & 93.33 \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Clustering Accuracy (\%).}
+\end{table}
+
+
+\subsection{Phân tích ảnh hưởng của $\tau$ theo từng giai đoạn}
+
+Tại Stage 1, các cấu hình shrinkage cho kết quả ACC tương đối gần nhau.
+
+Giá trị cao nhất trong tập tham số khảo sát đạt 96.60\% khi $\tau=20$.
+
+Tại Stage 2, sự thay đổi của tham số $\tau$ tạo ra ảnh hưởng rõ rệt hơn.
+
+Khi tăng $\tau$ từ 0 lên 20, ACC tăng từ 70.61\% lên 77.14\%, tương ứng mức cải thiện:
+
+\[
+    77.14-70.61=6.53
+\]
+
+điểm phần trăm.
+
+Kết quả này gợi ý rằng cấu hình shrinkage mạnh hơn có thể phù hợp hơn đối với cấu trúc dữ liệu tại Stage 2.
+
+Ngược lại, tại Stage 3, ACC đạt giá trị cao nhất là 99.17\% khi $\tau=2$.
+
+Khi tiếp tục tăng $\tau$ lên 20, ACC giảm xuống 93.33\%, tương ứng mức suy giảm:
+
+\[
+    99.17-93.33=5.84
+\]
+
+điểm phần trăm.
+
+Điều này cho thấy shrinkage quá mạnh cũng có thể làm mất những thông tin hiệp phương sai hữu ích cho quá trình phân cụm.
+
+
+\subsection{Nhận xét tổng hợp}
+
+Kết quả Ablation Study cho thấy không có một giá trị $\tau$ duy nhất đạt Clustering Accuracy cao nhất tại tất cả các giai đoạn được khảo sát.
+
+Cụ thể, Stage 1 và Stage 2 đạt kết quả cao nhất với $\tau=20$, trong khi Stage 3 đạt kết quả cao nhất với $\tau=2$.
+
+Điều này phản ánh sự phụ thuộc của chất lượng phân cụm vào mức độ shrinkage và cấu trúc dữ liệu tương ứng.
+
+Mặc dù SACM-GMM điều chỉnh hệ số $\alpha_k$ riêng cho từng thành phần Gaussian, tham số $\tau$ vẫn là một siêu tham số ảnh hưởng đến mức shrinkage chung.
+
+Cần lưu ý rằng các giá trị $\tau$ có ACC cao nhất trong bảng được xác định thông qua đánh giá với nhãn thật.
+
+Do đó, không thể sử dụng trực tiếp những giá trị này làm cơ chế lựa chọn tham số không giám sát trong quá trình huấn luyện.
+
+Kết quả ablation chỉ được sử dụng để phân tích độ nhạy của phương pháp và định hướng phát triển cơ chế lựa chọn tham số phù hợp hơn.
+
+
+\section{Phân tích số mẫu hiệu dụng và độ ổn định covariance}
+
+\subsection{Mục tiêu khảo sát}
+
+Công thức SACM-GMM được xây dựng dựa trên giả thuyết rằng lượng dữ liệu hỗ trợ của từng thành phần Gaussian có thể cung cấp thông tin tham khảo về mức độ phù hợp của Full Covariance.
+
+Tuy nhiên, tổng responsibility $N_k$ không phản ánh trực tiếp độ chính xác của tất cả các phần tử covariance.
+
+Do đó, nghiên cứu thực hiện thêm một phép thử nhằm khảo sát mối quan hệ giữa lượng dữ liệu hỗ trợ và độ ổn định của cấu trúc tương quan.
+
+
+\subsection{Phương pháp đánh giá độ ổn định}
+
+Độ ổn định được khảo sát bằng phương pháp weighted bootstrap, trong đó các ma trận covariance được ước lượng lại từ những mẫu bootstrap có trọng số responsibility tương ứng.
+
+Các ma trận covariance được chuyển thành ma trận tương quan nhằm hạn chế ảnh hưởng của sự khác biệt về thang đo giữa các chiều đặc trưng.
+
+Mức độ tương đồng giữa các cấu trúc tương quan được đánh giá thông qua cosine similarity của những phần tử ngoài đường chéo.
+
+Giá trị Stability cao hơn biểu thị mức độ tương đồng lớn hơn giữa các cấu trúc tương quan theo phép đo được sử dụng.
+
+
+\subsection{Kết quả thực nghiệm}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Độ ổn định cấu trúc tương quan của từng Gaussian component}
+    \label{tab:covariance_stability}
+
+    \begin{tabular}{cccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{Cluster}
+        & \textbf{$N_k$}
+        & \textbf{Stability} \\
+        \hline
+
+        1 & 0 & 586.92 & 0.7671 \\
+        1 & 1 & 316.08 & 0.7730 \\
+
+        \hline
+
+        2 & 0 & 189.77 & 0.6431 \\
+        2 & 1 & 175.23 & 0.4878 \\
+
+        \hline
+
+        3 & 0 & 200.00 & 0.3080 \\
+        3 & 1 & 80.00  & 0.7470 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Phân tích kết quả}
+
+Tại Stage 1, thành phần Gaussian có lượng support lớn hơn không đạt giá trị Stability cao hơn thành phần còn lại.
+
+Tại Stage 2, thành phần có $N_k=189.77$ đạt Stability 0.6431, cao hơn thành phần có $N_k=175.23$ với Stability 0.4878.
+
+Đáng chú ý, tại Stage 3, thành phần Gaussian có lượng support xấp xỉ 200 chỉ đạt Stability 0.3080, trong khi thành phần có lượng support xấp xỉ 80 lại đạt Stability 0.7470.
+
+Quan sát trên cho thấy tổng responsibility không có mối quan hệ đơn điệu nhất quán với độ ổn định của cấu trúc tương quan trong các phép thử được thực hiện.
+
+Ngoài lượng dữ liệu hỗ trợ, chất lượng ước lượng covariance còn có thể chịu ảnh hưởng bởi:
+
+\begin{itemize}
+    \item Cấu trúc phân phối của dữ liệu.
+
+    \item Mức độ phân tán và chồng lấn giữa các cụm.
+
+    \item Sự phân bố của responsibility.
+
+    \item Mức độ nhiễu trong không gian đặc trưng.
+
+    \item Sự phụ thuộc giữa các mẫu dữ liệu.
+\end{itemize}
+
+Những yếu tố trên là các khả năng cần được khảo sát thêm, chưa phải nguyên nhân đã được xác định trực tiếp từ kết quả thực nghiệm.
+
+
+\subsection{Ảnh hưởng đến thiết kế SACM-GMM}
+
+Kết quả cho thấy việc sử dụng tổng responsibility làm đại lượng điều chỉnh covariance có những giới hạn nhất định.
+
+Tuy nhiên, Stage 3 vẫn đạt chất lượng phân cụm cao khi sử dụng SACM-GMM với $\tau=2$, mặc dù một thành phần Gaussian có giá trị Stability thấp.
+
+Do đó, nghiên cứu chưa có đủ cơ sở để khẳng định rằng việc đưa trực tiếp chỉ số Stability vào công thức tính $\alpha_k$ sẽ cải thiện chất lượng phân cụm.
+
+Trong phạm vi phương pháp hiện tại, nghiên cứu tiếp tục sử dụng quy tắc thích ứng dựa trên support và xem xét Stability như một chỉ số chẩn đoán.
+
+Việc kết hợp đồng thời support và độ ổn định cấu trúc tương quan được xem là một hướng phát triển tiếp theo, thay vì thành phần đã được tích hợp vào SACM-GMM.
+
+
+\section{Kiểm chứng cơ chế lựa chọn tham số không giám sát}
+
+\subsection{Động cơ thực nghiệm}
+
+Kết quả Ablation Study cho thấy giá trị $\tau$ phù hợp có thể thay đổi giữa các giai đoạn.
+
+Tuy nhiên, trong bài toán khám phá lớp mới, nhãn thật của các lớp novel không nên được sử dụng để lựa chọn tham số trong quá trình huấn luyện.
+
+Vì vậy, nghiên cứu khảo sát một cơ chế lựa chọn $\tau$ dựa trên validation log-likelihood, nhằm đánh giá khả năng xác định mức shrinkage phù hợp mà không trực tiếp sử dụng thông tin nhãn thật.
+
+
+\subsection{Quy trình lựa chọn tham số}
+
+Tập dữ liệu train tại từng giai đoạn được chia thành hai phần:
+
+\begin{itemize}
+    \item 80\% dữ liệu được sử dụng để fit mô hình.
+
+    \item 20\% dữ liệu được sử dụng để đánh giá validation log-likelihood.
+\end{itemize}
+
+PCA và SACM-GMM được fit trên tập dữ liệu fit.
+
+Sau đó, log-likelihood của dữ liệu validation được tính đối với từng cấu hình $\tau$.
+
+Tập tham số khảo sát được xác định:
+
+\[
+    \mathcal{T}=\{0,\;2,\;5,\;20\}
+\]
+
+Giá trị $\tau$ được lựa chọn theo tiêu chí:
+
+\begin{equation}
+    \tau^{*}
+    =
+    \arg\max_{\tau\in\mathcal{T}}
+    \mathcal{L}_{val}(\tau)
+\end{equation}
+
+Trong đó, $\mathcal{L}_{val}(\tau)$ là log-likelihood của tập validation đối với mô hình sử dụng tham số $\tau$.
+
+Quá trình lựa chọn này không yêu cầu sử dụng nhãn thật của dữ liệu validation.
+
+
+\subsection{Kết quả lựa chọn tham số}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả lựa chọn $\tau$ bằng validation log-likelihood}
+    \label{tab:unsupervised_tau_selection}
+
+    \begin{tabular}{ccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{$\tau$ được chọn}
+        & \textbf{ACC train (\%)} \\
+        \hline
+
+        1 & 0 & 95.14 \\
+        2 & 2 & 71.84 \\
+        3 & 2 & 99.17 \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{Phân tích kết quả}
+
+Tại Stage 1, validation log-likelihood lựa chọn $\tau=0$, mặc dù cấu hình $\tau=20$ đạt ACC cao hơn trong thực nghiệm ablation.
+
+Tại Stage 2, giá trị được lựa chọn là $\tau=2$, trong khi cấu hình $\tau=20$ đạt Clustering Accuracy cao nhất trong tập tham số được khảo sát bằng nhãn thật.
+
+Tại Stage 3, validation log-likelihood lựa chọn $\tau=2$, phù hợp với cấu hình đạt ACC cao nhất trong thực nghiệm ablation.
+
+Kết quả cho thấy việc lựa chọn tham số dựa trên likelihood không phải lúc nào cũng tương ứng với việc lựa chọn cấu hình có chất lượng phân cụm tốt nhất.
+
+Nguyên nhân về mặt nguyên lý là log-likelihood đánh giá khả năng mô hình hóa mật độ xác suất của dữ liệu, trong khi Clustering Accuracy đánh giá mức độ phù hợp giữa kết quả phân cụm và cấu trúc lớp thật.
+
+Hai mục tiêu này không nhất thiết đạt giá trị tối ưu tại cùng một cấu hình.
+
+Do đó, validation log-likelihood được xem là một cơ chế lựa chọn tham số không giám sát có tính khả thi, nhưng chưa được xác lập là phương pháp lựa chọn $\tau$ tối ưu cho SACM-GMM.
+
+
+\section{Đánh giá khả năng phân cụm trên tập test}
+
+\subsection{Mục tiêu thực nghiệm}
+
+Các thực nghiệm trên tập train cung cấp thông tin về khả năng mô hình hóa và phân nhóm dữ liệu đã được sử dụng để fit GMM.
+
+Tuy nhiên, để đánh giá khả năng gán cụm cho các mẫu chưa được sử dụng trong quá trình ước lượng mô hình, nghiên cứu tiếp tục thực hiện đánh giá trên tập novel test.
+
+Trong thực nghiệm này, PCA và các mô hình phân cụm được fit bằng dữ liệu train.
+
+Các mẫu novel test được đưa qua phép biến đổi PCA tương ứng, sau đó được gán vào các thành phần Gaussian bằng những tham số đã được ước lượng từ tập train.
+
+Nhãn thật của tập test được sử dụng để đánh giá chất lượng phân cụm.
+
+
+\subsection{Kết quả với tham số được lựa chọn bằng validation likelihood}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Clustering Accuracy trên tập novel test với cấu hình SACM được lựa chọn bằng validation likelihood}
+    \label{tab:sacm_novel_test}
+
+    \begin{tabular}{ccccc}
+        \hline
+        \textbf{Stage}
+        & \textbf{Số mẫu}
+        & \textbf{Full}
+        & \textbf{Diagonal}
+        & \textbf{SACM} \\
+        \hline
+
+        1 & 276 & \textbf{95.65}
+                & 78.99 & \textbf{95.65} \\
+
+        2 & 80  & 76.25
+                & 75.00 & \textbf{77.50} \\
+
+        3 & 44  & 77.27
+                & 90.91 & \textbf{97.73} \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Clustering Accuracy (\%).}
+\end{table}
+
+Tại Stage 1, SACM-GMM đạt kết quả tương đương Full-GMM.
+
+Tại Stage 2, SACM-GMM đạt ACC 77.50\%, cao hơn Full-GMM 1.25 điểm phần trăm và cao hơn Diagonal-GMM 2.50 điểm phần trăm.
+
+Tại Stage 3, SACM-GMM đạt ACC 97.73\%, cao hơn Full-GMM khoảng 20.46 điểm phần trăm và cao hơn Diagonal-GMM 6.82 điểm phần trăm.
+
+Bên cạnh ACC, SACM-GMM tại Stage 3 đạt NMI và ARI lần lượt là:
+
+\[
+    NMI=0.8582
+\]
+
+\[
+    ARI=0.9087
+\]
+
+Các kết quả này cho thấy SACM-GMM có khả năng cải thiện chất lượng phân cụm trên những mẫu novel chưa được sử dụng để fit mô hình trong một số cấu hình thực nghiệm.
+
+
+\subsection{So sánh các cấu hình shrinkage cố định trên tập test}
+
+Bên cạnh thực nghiệm lựa chọn tham số bằng validation likelihood, nghiên cứu thực hiện khảo sát bổ sung đối với các cấu hình shrinkage cố định.
+
+Các cấu hình được so sánh bao gồm Full-GMM, Diagonal-GMM và SACM-GMM với các giá trị $\tau=0$, $\tau=2$ và $\tau=20$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh các cấu hình covariance trên tập novel test}
+    \label{tab:fixed_tau_novel_test}
+
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Phương pháp}
+        & \textbf{Stage 1}
+        & \textbf{Stage 2}
+        & \textbf{Stage 3} \\
+        \hline
+
+        Full-GMM
+        & 95.65 & 76.25 & 77.27 \\
+
+        Diagonal-GMM
+        & 78.99 & 75.00 & 90.91 \\
+
+        SACM ($\tau=0$)
+        & 95.65 & 76.25 & 77.27 \\
+
+        SACM ($\tau=2$)
+        & 96.01 & 77.50 & \textbf{97.73} \\
+
+        SACM ($\tau=20$)
+        & \textbf{97.46}
+        & \textbf{78.75}
+        & 95.45 \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Clustering Accuracy (\%).}
+\end{table}
+
+Kết quả cho thấy cấu hình $\tau=20$ đạt ACC cao hơn các cấu hình còn lại tại Stage 1 và Stage 2.
+
+Trong khi đó, cấu hình $\tau=2$ đạt kết quả cao nhất tại Stage 3.
+
+Xu hướng này tương đồng với kết quả khảo sát tham số trên tập train, cho thấy mức shrinkage phù hợp có thể thay đổi tùy theo đặc điểm của từng giai đoạn.
+
+Tuy nhiên, các kết quả được đánh giá trên tập test không nên được sử dụng trực tiếp để lựa chọn tham số huấn luyện.
+
+Các cấu hình được trình bày nhằm mục đích phân tích độ nhạy và so sánh thực nghiệm.
+
+
+\subsection{Phân tích kết quả tại Stage 3}
+
+Stage 3 là giai đoạn ghi nhận mức cải thiện rõ rệt nhất của SACM-GMM trong thực nghiệm phân cụm trên tập novel test.
+
+Với tổng cộng 44 mẫu novel test, số lượng mẫu được phân cụm đúng tương ứng được trình bày trong Bảng~\ref{tab:stage3_correct_samples}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Số mẫu novel test được phân cụm đúng tại Stage 3}
+    \label{tab:stage3_correct_samples}
+
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Phương pháp}
+        & \textbf{Số mẫu đúng}
+        & \textbf{ACC (\%)} \\
+        \hline
+
+        Full-GMM & 34/44 & 77.27 \\
+
+        Diagonal-GMM & 40/44 & 90.91 \\
+
+        SACM ($\tau=2$)
+        & \textbf{43/44}
+        & \textbf{97.73} \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+So với Full-GMM, SACM-GMM với $\tau=2$ phân cụm đúng thêm 9 mẫu xét theo tổng số mẫu đúng.
+
+So với Diagonal-GMM, SACM-GMM phân cụm đúng thêm 3 mẫu.
+
+Kết quả này cho thấy tiềm năng của việc điều chỉnh mức độ sử dụng hiệp phương sai trong quá trình phân cụm.
+
+Tuy nhiên, do tập novel test tại Stage 3 chỉ có 44 mẫu, mỗi mẫu tương ứng với khoảng:
+
+\[
+    \frac{100}{44}\approx2.27
+\]
+
+điểm phần trăm Accuracy.
+
+Vì vậy, mức cải thiện cần được xem xét đồng thời theo tỷ lệ phần trăm và số lượng mẫu thực tế.
+
+Ngoài ra, kết quả trên GC10-DET đã được sử dụng nhiều lần trong quá trình phát triển và phân tích phương pháp.
+
+Do đó, các kết quả hiện tại chưa đủ để khẳng định khả năng tổng quát hóa trên những bộ dữ liệu độc lập.
+
+
+\section{Phân tích chất lượng nhãn giả}
+
+\subsection{Mục tiêu thực nghiệm}
+
+Trong pipeline VB-CGCD, kết quả phân cụm được sử dụng làm cơ sở xây dựng nhãn giả cho quá trình cập nhật bộ phân loại.
+
+Do đó, ngoài việc đánh giá Clustering Accuracy, nghiên cứu xem xét sự thay đổi của các nhãn phân cụm giữa Full-GMM và SACM-GMM.
+
+Mục tiêu của phép thử là xác định liệu cơ chế covariance thích ứng có cải thiện những trường hợp phân nhóm chưa chính xác hay không.
+
+
+\subsection{Kết quả khảo sát tại Stage 3}
+
+Tại Stage 3, nghiên cứu thực hiện đối chiếu kết quả phân cụm của Full-GMM và SACM-GMM với $\tau=2$ trên 120 mẫu novel train.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh chất lượng nhãn phân cụm trên tập novel train tại Stage 3}
+    \label{tab:pseudo_label_stage3}
+
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Phương pháp}
+        & \textbf{Đúng}
+        & \textbf{Sai}
+        & \textbf{ACC (\%)} \\
+        \hline
+
+        Full-GMM
+        & 117 & 3 & 97.50 \\
+
+        SACM ($\tau=2$)
+        & \textbf{119}
+        & \textbf{1}
+        & \textbf{99.17} \\
+
+        \hline
+    \end{tabular}
+\end{table}
+
+Kết quả đối chiếu nhãn giữa hai phương pháp trong phép thử được ghi nhận như sau:
+
+\begin{itemize}
+    \item Có 2 mẫu được chuyển từ phân cụm sai thành phân cụm đúng.
+
+    \item Không có mẫu nào được chuyển từ phân cụm đúng thành phân cụm sai.
+\end{itemize}
+
+Tổng số mẫu phân cụm sai giảm từ 3 xuống còn 1.
+
+Kết quả này cho thấy trong phép thử tại Stage 3, SACM-GMM không chỉ cải thiện ACC tổng thể mà còn sửa được một số trường hợp phân nhóm chưa chính xác của Full-GMM.
+
+
+\subsection{Ý nghĩa đối với quá trình học liên tục}
+
+Việc cải thiện chất lượng nhãn phân cụm có thể cung cấp tín hiệu huấn luyện phù hợp hơn cho bộ phân loại trong pipeline VB-CGCD.
+
+Tuy nhiên, chất lượng nhãn phân cụm không phải là yếu tố duy nhất quyết định hiệu quả phân loại cuối cùng.
+
+Quá trình cập nhật bộ phân loại còn chịu ảnh hưởng bởi cơ chế lựa chọn mẫu, căn chỉnh nhãn, tối ưu hóa tham số và khả năng duy trì kiến thức của các lớp đã học.
+
+Do đó, kết quả khảo sát tại Stage 3 chưa đủ để kết luận việc giảm số lượng nhãn sai sẽ trực tiếp dẫn đến sự cải thiện tương ứng về End-to-End Accuracy.
+
+Ngoài ra, việc đối chiếu nhãn đúng và sai trong phép thử được thực hiện với sự hỗ trợ của nhãn thật.
+
+Kết quả này có vai trò chẩn đoán chất lượng phân cụm, không phải một cơ chế sửa nhãn sai được tích hợp trực tiếp vào SACM-GMM.
+
+Ảnh hưởng thực tế của kết quả phân cụm đến hiệu quả học liên tục sẽ được phân tích trong chương thực nghiệm end-to-end.
+
+
+\section{Đánh giá độ nhạy với điều kiện khởi tạo}
+
+\subsection{Động cơ thực nghiệm}
+
+GMM sử dụng quy trình tối ưu hóa lặp dựa trên EM và có thể phụ thuộc vào điều kiện khởi tạo.
+
+Do đó, kết quả thu được từ một random seed duy nhất chưa đủ để phản ánh mức độ ổn định của phương pháp.
+
+Để khảo sát vấn đề này, nghiên cứu thực hiện các phép thử bổ sung trên cùng luồng dữ liệu với nhiều giá trị random seed.
+
+
+\subsection{Thiết lập thực nghiệm}
+
+Các random seed được khảo sát bao gồm:
+
+\[
+    seed\in\{42,\;123,\;2024\}
+\]
+
+Hai phương pháp được so sánh là:
+
+\begin{itemize}
+    \item Full-GMM.
+
+    \item SACM-GMM với $\tau=2$.
+\end{itemize}
+
+Mục tiêu của thực nghiệm là khảo sát mức độ thay đổi của chất lượng phân cụm khi điều kiện khởi tạo thay đổi, trong khi luồng dữ liệu được giữ nguyên.
+
+
+\subsection{Kết quả thực nghiệm}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Độ nhạy của chất lượng phân cụm đối với random seed trong phép thử khảo sát}
+    \label{tab:clustering_seed_sensitivity}
+
+    \begin{tabular}{ccc}
+        \hline
+        \textbf{Random seed}
+        & \textbf{Full-GMM}
+        & \textbf{SACM ($\tau=2$)} \\
+        \hline
+
+        42   & 77.3 & \textbf{97.7} \\
+        123  & 65.9 & \textbf{97.7} \\
+        2024 & 65.9 & \textbf{97.7} \\
+
+        \hline
+    \end{tabular}
+
+    \vspace{2mm}
+    {\small Đơn vị: Clustering Accuracy (\%).}
+\end{table}
+
+
+\subsection{Phân tích kết quả}
+
+Kết quả khảo sát cho thấy chất lượng phân cụm của Full-GMM thay đổi khi random seed thay đổi.
+
+Trong ba phép thử, Full-GMM đạt ACC cao nhất là 77.3\% và thấp nhất là 65.9\%.
+
+Khoảng dao động quan sát được là:
+
+\[
+    77.3-65.9=11.4
+\]
+
+điểm phần trăm.
+
+Trong khi đó, SACM-GMM với $\tau=2$ đạt ACC 97.7\% tại cả ba random seed xét theo độ chính xác được báo cáo.
+
+Kết quả này cho thấy SACM-GMM ít dao động hơn Full-GMM trong phép thử được khảo sát.
+
+Một khả năng giải thích là cơ chế shrinkage giúp hạn chế ảnh hưởng của các phần tử covariance được ước lượng thiếu ổn định đối với quá trình phân cụm.
+
+Tuy nhiên, giả thuyết này cần được kiểm chứng thêm bằng các thực nghiệm đối chứng kiểm soát điều kiện khởi tạo, quá trình cập nhật covariance và tiêu chí dừng.
+
+Ngoài ra, số lượng random seed được khảo sát còn hạn chế và các phép thử được thực hiện trên cùng một luồng dữ liệu.
+
+Do đó, nghiên cứu chưa thể khẳng định SACM-GMM luôn ổn định hơn Full-GMM hoặc có khả năng tổng quát hóa tốt hơn trên mọi điều kiện dữ liệu.
+
+
+\section{Tổng hợp kết quả và định hướng hoàn thiện}
+
+\subsection{Tổng hợp kết quả thực nghiệm}
+
+Thông qua quá trình khảo sát và phát triển SACM-GMM, nghiên cứu ghi nhận các kết quả chính sau.
+
+Thứ nhất, Full Covariance và Diagonal Covariance có những ưu điểm và hạn chế khác nhau trong quá trình phân cụm.
+
+Kết quả khảo sát ban đầu cho thấy không có một dạng covariance cố định luôn đạt kết quả tốt nhất tại tất cả các giai đoạn học tăng dần.
+
+Thứ hai, cơ chế covariance thích ứng dựa trên lượng dữ liệu hỗ trợ có khả năng cải thiện chất lượng phân cụm trong một số cấu hình.
+
+Đặc biệt, tại Stage 3, SACM-GMM với $\tau=2$ đạt ACC 99.17\% trên tập novel train và 97.73\% trên tập novel test.
+
+Thứ ba, tham số $\tau$ có ảnh hưởng đáng kể đến chất lượng phân cụm.
+
+Việc tăng mức shrinkage có thể mang lại lợi ích tại một số giai đoạn, nhưng đồng thời có thể làm suy giảm chất lượng phân cụm tại những giai đoạn khác.
+
+Thứ tư, tổng responsibility chưa phản ánh đầy đủ độ ổn định của cấu trúc tương quan.
+
+Kết quả weighted bootstrap cho thấy thành phần Gaussian có lượng dữ liệu hỗ trợ lớn hơn không nhất thiết đạt giá trị Stability cao hơn.
+
+Thứ năm, validation log-likelihood chưa cung cấp một quy tắc đủ tin cậy để lựa chọn cấu hình có chất lượng phân cụm cao nhất tại mọi giai đoạn.
+
+Thứ sáu, SACM-GMM cho thấy khả năng cải thiện chất lượng nhãn phân cụm và giảm mức dao động theo điều kiện khởi tạo trong một số phép thử được khảo sát.
+
+Tuy nhiên, các kết quả trên mới phản ánh hiệu quả của thành phần phân cụm, chưa thể hiện đầy đủ ảnh hưởng của phương pháp đối với toàn bộ pipeline học liên tục.
+
+
+\subsection{Những vấn đề chưa được giải quyết}
+
+Bên cạnh các kết quả thu được, nghiên cứu vẫn tồn tại một số vấn đề cần tiếp tục hoàn thiện:
+
+\begin{itemize}
+    \item Chưa xác định được cơ chế lựa chọn tham số shrinkage phù hợp với mọi giai đoạn.
+
+    \item Chưa xây dựng được quy tắc covariance thích ứng kết hợp đồng thời support và độ ổn định của cấu trúc tương quan.
+
+    \item Chưa thực hiện đầy đủ các phép thử đối chứng kiểm soát mọi yếu tố khởi tạo và điều kiện dừng.
+
+    \item Chưa có đủ thực nghiệm trên những bộ dữ liệu độc lập để đánh giá khả năng tổng quát hóa.
+
+    \item Chưa hoàn thiện giao thức tạo nhãn giả không sử dụng nhãn thật của các lớp novel.
+\end{itemize}
+
+Những giới hạn trên cần được xem xét khi diễn giải kết quả và xác định phạm vi đóng góp của phương pháp.
+
+
+\subsection{Chuyển tiếp sang thực nghiệm End-to-End}
+
+Sau khi hoàn thành quá trình khảo sát và kiểm chứng thành phần phân cụm độc lập, nghiên cứu đã tiến hành tích hợp SACM-GMM vào toàn bộ pipeline VB-CGCD.
+
+Mục tiêu của giai đoạn tiếp theo là đánh giá liệu sự cải thiện về chất lượng phân cụm và nhãn giả có được chuyển hóa thành sự cải thiện về khả năng nhận diện lớp mới và duy trì kiến thức cũ hay không.
+
+Các thực nghiệm end-to-end được thực hiện với những cấu hình đối chứng tương ứng, đồng thời xem xét kết quả trên nhiều random seed.
+
+Hiệu quả của phương pháp được đánh giá thông qua All Accuracy, Old Accuracy, Novel Accuracy và S0 Accuracy.
+
+Các thiết lập thực nghiệm, kết quả định lượng và phân tích ảnh hưởng của SACM-GMM đối với toàn bộ pipeline VB-CGCD được trình bày chi tiết trong Chương 6.

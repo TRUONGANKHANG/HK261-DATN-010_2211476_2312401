@@ -1,0 +1,821 @@
+
+\chapter{Tổng kết và định hướng phát triển}
+
+\section{Tổng kết}
+
+Đồ án với đề tài \textit{``Khám phá lớp mới và ứng dụng
+trong các hệ thống kiểm tra ngoại quan''} tập trung nghiên cứu
+bài toán Continual Generalized Category Discovery (C-GCD),
+trong đó mô hình cần liên tục khám phá các lớp mới từ dữ liệu
+không được gán nhãn, đồng thời duy trì khả năng nhận diện
+các lớp đã học trước đó.
+
+Trên cơ sở khảo sát các công trình nghiên cứu liên quan,
+đồ án lựa chọn VB-CGCD làm phương pháp nền tảng và tập trung
+phân tích thành phần phân cụm Gaussian Mixture Model (GMM).
+Đây là một trong những thành phần có ảnh hưởng đến chất lượng
+nhãn giả và quá trình cập nhật bộ phân loại trong môi trường
+học liên tục.
+
+Thông qua các thực nghiệm ban đầu, nghiên cứu nhận thấy
+Full Covariance và Diagonal Covariance có những ưu điểm
+và hạn chế khác nhau. Full Covariance cho phép khai thác
+thông tin hiệp phương sai giữa các chiều đặc trưng nhưng
+có thể gặp khó khăn khi lượng dữ liệu hỗ trợ còn hạn chế.
+Ngược lại, Diagonal Covariance giúp đơn giản hóa quá trình
+ước lượng nhưng có thể loại bỏ những thông tin tương quan
+hữu ích đối với quá trình phân cụm.
+
+Kết quả khảo sát cho thấy không có một dạng covariance
+cố định luôn mang lại chất lượng phân cụm tốt nhất tại
+tất cả các giai đoạn học tăng dần.
+
+Từ những quan sát trên, đồ án đề xuất phương pháp
+Support-Adaptive Covariance Modeling for Gaussian Mixture
+Model (SACM-GMM), kế thừa nguyên lý Linear Covariance
+Shrinkage và xây dựng cơ chế điều chỉnh ma trận hiệp
+phương sai dựa trên lượng dữ liệu hỗ trợ của từng thành
+phần Gaussian.
+
+Hệ số thích ứng được xác định:
+
+\begin{equation}
+    \alpha_k =
+    \frac{N_k}{N_k+\tau d}
+\end{equation}
+
+Ma trận hiệp phương sai được cập nhật theo:
+
+\begin{equation}
+    \Sigma_k^{\mathrm{SACM}}
+    =
+    \alpha_k S_k
+    +
+    (1-\alpha_k)\operatorname{diag}(S_k)
+    +
+    \epsilon I
+\end{equation}
+
+Phương pháp cho phép điều chỉnh mức độ sử dụng thông tin
+hiệp phương sai giữa các chiều đặc trưng dựa trên tổng
+responsibility của từng thành phần Gaussian và số chiều
+của không gian đặc trưng.
+
+Thông qua cơ chế này, SACM-GMM hướng đến việc cân bằng
+giữa khả năng biểu diễn cấu trúc phân phối và độ ổn định
+của quá trình ước lượng covariance.
+
+Phương pháp được thiết kế độc lập với bộ dữ liệu cụ thể.
+Trong phạm vi đồ án, GC10-DET được sử dụng làm môi trường
+thực nghiệm để kiểm chứng phương pháp trong bối cảnh
+kiểm tra ngoại quan công nghiệp.
+
+
+\section{Các kết quả đạt được}
+
+\subsection{Kết quả về cơ sở lý thuyết và phương pháp}
+
+Đồ án đã hệ thống hóa các kiến thức nền tảng liên quan
+đến bài toán khám phá lớp mới, học liên tục, Gaussian
+Mixture Model, thuật toán Expectation--Maximization
+và kỹ thuật Covariance Shrinkage.
+
+Trên cơ sở đó, nghiên cứu xây dựng quy tắc covariance
+thích ứng theo tỷ lệ giữa lượng dữ liệu hỗ trợ và số
+chiều đặc trưng của từng thành phần Gaussian.
+
+Các tính chất toán học của hệ số thích ứng được phân tích
+nhằm làm rõ miền giá trị, chiều biến thiên theo số mẫu
+hỗ trợ, số chiều đặc trưng và tham số shrinkage.
+
+Bên cạnh đó, nghiên cứu phân tích tính xác định dương
+của ma trận covariance sau khi bổ sung thành phần
+regularization và so sánh độ phức tạp tính toán của
+SACM-GMM với các dạng GMM truyền thống.
+
+Kết quả phân tích cho thấy SACM-GMM có cùng bậc độ phức
+tạp tính toán tiệm cận với Full-GMM trong cấu hình sử
+dụng ma trận hiệp phương sai đầy đủ.
+
+
+\subsection{Kết quả đánh giá chất lượng phân cụm}
+
+Nghiên cứu đã thực hiện các thí nghiệm đối chứng giữa
+Full-GMM, Diagonal-GMM và SACM-GMM, đồng thời khảo sát
+ảnh hưởng của tham số shrinkage $\tau$ đến chất lượng
+phân cụm tại từng giai đoạn học tăng dần.
+
+Kết quả thực nghiệm cho thấy SACM-GMM có khả năng cải thiện
+chất lượng phân cụm trong một số điều kiện dữ liệu.
+
+Đặc biệt, tại Stage 3 trên bộ dữ liệu GC10-DET,
+SACM-GMM với $\tau=2$ đạt Clustering Accuracy
+99.17\% trên tập novel train và 97.73\% trên
+tập novel test.
+
+Trên tập novel test tại giai đoạn này, Full-GMM
+và Diagonal-GMM lần lượt đạt 77.27\% và 90.91\%.
+Như vậy, SACM-GMM cải thiện khoảng 20.46 điểm
+phần trăm so với Full-GMM và 6.82 điểm phần trăm
+so với Diagonal-GMM, tính từ các giá trị Accuracy
+đã được làm tròn.
+
+Kết quả đối chiếu nhãn phân cụm trên tập novel train
+tại Stage 3 cũng cho thấy số mẫu phân cụm sai giảm
+từ 3 mẫu xuống còn 1 mẫu trên tổng số 120 mẫu.
+
+Ngoài ra, thực nghiệm khảo sát điều kiện khởi tạo
+cho thấy SACM-GMM có mức dao động thấp hơn Full-GMM
+trong các lần chạy được xem xét.
+
+Những kết quả này cung cấp bằng chứng thực nghiệm
+bước đầu về tiềm năng của cơ chế covariance thích ứng
+đối với bài toán phân cụm trong môi trường học liên tục.
+
+Tuy nhiên, mức độ cải thiện chưa đồng đều giữa các
+giai đoạn và phụ thuộc vào cấu hình shrinkage cũng
+như đặc điểm của dữ liệu.
+
+
+\subsection{Kết quả tích hợp vào pipeline VB-CGCD}
+
+Sau khi đánh giá ở cấp độ phân cụm độc lập, nghiên cứu
+đã tích hợp SACM-GMM vào toàn bộ pipeline VB-CGCD
+nhằm kiểm chứng ảnh hưởng của phương pháp đến khả năng
+học lớp mới và duy trì kiến thức cũ.
+
+Kết quả tổng hợp từ bốn lần chạy trên ba giá trị
+random seed khác nhau được trình bày trong
+Bảng~\ref{tab:final_summary_results}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng hợp kết quả End-to-End tại Stage 3
+    trên bộ dữ liệu GC10-DET}
+    \label{tab:final_summary_results}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lccc}
+        \toprule
+
+        \textbf{Chỉ số}
+        & \textbf{VB-CGCD + Full-GMM}
+        & \textbf{VB-CGCD + SACM-GMM}
+        & \textbf{Chênh lệch} \\
+
+        \midrule
+
+        All Accuracy
+        & $88.06\pm0.79$
+        & $\mathbf{88.30\pm0.34}$
+        & $+0.24$ \\
+
+        Old Accuracy
+        & $88.61\pm0.63$
+        & $\mathbf{88.80\pm0.26}$
+        & $+0.19$ \\
+
+        Novel Accuracy
+        & $79.55\pm3.21$
+        & $\mathbf{80.68\pm2.27}$
+        & $+1.14$ \\
+
+        S0 Accuracy
+        & $91.90\pm0.65$
+        & $\mathbf{92.14\pm0.36}$
+        & $+0.24$ \\
+
+        \bottomrule
+    \end{tabular}
+    }
+
+    \vspace{2mm}
+
+    {\small Kết quả được biểu diễn dưới dạng Mean $\pm$ Std
+    (\%). Chênh lệch được tính từ các giá trị trung bình
+    chưa làm tròn, với đơn vị là điểm phần trăm.}
+\end{table}
+
+Tại Stage 3, SACM-GMM đạt All Accuracy trung bình
+88.30\%, cao hơn Full-GMM khoảng 0.24 điểm phần trăm.
+
+Đồng thời, độ lệch chuẩn của All Accuracy giảm từ
+0.79 xuống 0.34 điểm phần trăm, cho thấy kết quả của
+SACM-GMM ít dao động hơn trong tập hợp các lần chạy
+được khảo sát.
+
+Đối với khả năng học lớp mới, SACM-GMM đạt Novel
+Accuracy trung bình 80.68\%, cao hơn Full-GMM
+khoảng 1.14 điểm phần trăm tại Stage 3.
+
+Tại Stage 2, SACM-GMM đạt Novel Accuracy trung bình
+66.25\%, trong khi Full-GMM đạt 64.69\%.
+Độ lệch chuẩn tương ứng giảm từ 4.00 xuống 1.02
+điểm phần trăm.
+
+Bên cạnh các chỉ số Accuracy tại từng giai đoạn,
+nghiên cứu tổng hợp kết quả về mức độ quên kiến thức
+cơ sở và khả năng học lớp mới trung bình trong
+Bảng~\ref{tab:final_forgetting_discovery}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng hợp mức độ quên và khả năng học
+    lớp mới từ kết quả trung bình của các lần chạy}
+    \label{tab:final_forgetting_discovery}
+
+    \begin{tabular}{lcc}
+        \toprule
+
+        \textbf{Phương pháp}
+        & $\mathcal{M}_f\downarrow$
+        & $\mathcal{M}_d\uparrow$ \\
+
+        \midrule
+
+        VB-CGCD + Full-GMM
+        & 8.10 & 80.17 \\
+
+        VB-CGCD + SACM-GMM
+        & \textbf{7.86} & \textbf{81.07} \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{2mm}
+
+    {\small $\mathcal{M}_f$: điểm phần trăm;
+    $\mathcal{M}_d$: phần trăm.}
+\end{table}
+
+Kết quả cho thấy SACM-GMM có mức độ quên kiến thức
+cơ sở thấp hơn khoảng 0.24 điểm phần trăm và khả năng
+học lớp mới trung bình cao hơn khoảng 0.90 điểm
+phần trăm so với Full-GMM.
+
+Nhìn chung, phương pháp đề xuất ghi nhận những cải thiện
+nhẹ về hiệu quả học liên tục và mức độ dao động thấp hơn
+trên các chỉ số được khảo sát tại Stage 2 và Stage 3.
+
+Tuy nhiên, trong lần chạy riêng với random seed bằng 42,
+SACM-GMM không cải thiện Novel Accuracy và đạt All
+Accuracy thấp hơn Full-GMM khoảng 0.28 điểm phần trăm
+tại giai đoạn cuối.
+
+Điều này cho thấy lợi ích của phương pháp chưa xuất hiện
+nhất quán trong tất cả các lần thực nghiệm.
+
+Ngoài ra, kết quả tổng hợp hiện tại bao gồm bốn lần chạy
+nhưng chỉ có ba random seed khác nhau. Do đó, các kết quả
+Mean và Std phản ánh thống kê trên tập hợp các lần chạy,
+không phải thống kê với trọng số bằng nhau giữa ba seed.
+
+Với số lượng thực nghiệm còn hạn chế, nghiên cứu chưa
+đủ cơ sở để khẳng định SACM-GMM vượt trội hơn Full-GMM
+một cách có ý nghĩa thống kê.
+
+Các kết quả hiện tại được xem là bằng chứng bước đầu
+về tính khả thi và tiềm năng của phương pháp đề xuất.
+
+
+\section{Đóng góp của đồ án}
+
+Các đóng góp chính của đồ án được tổng hợp như sau:
+
+\begin{enumerate}
+
+    \item Hệ thống hóa cơ sở lý thuyết về khám phá lớp mới,
+    học liên tục, Gaussian Mixture Model và Covariance
+    Shrinkage, làm nền tảng cho việc nghiên cứu thành phần
+    phân cụm trong pipeline VB-CGCD.
+
+    \item Khảo sát thực nghiệm ảnh hưởng của Full Covariance
+    và Diagonal Covariance trong những điều kiện dữ liệu
+    khác nhau, từ đó xác định hạn chế của việc sử dụng
+    một dạng covariance cố định.
+
+    \item Đề xuất quy tắc Support-Adaptive Covariance
+    Modeling, cho phép điều chỉnh trọng số covariance
+    riêng cho từng thành phần Gaussian dựa trên tổng
+    responsibility và số chiều đặc trưng.
+
+    \item Triển khai SACM-GMM trong quy trình lặp dựa trên
+    thuật toán EM và thực hiện các thí nghiệm đối chứng
+    nhằm đánh giá chất lượng phân cụm, ảnh hưởng của tham số
+    shrinkage và độ nhạy với điều kiện khởi tạo.
+
+    \item Khảo sát mối quan hệ giữa lượng dữ liệu hỗ trợ
+    và độ ổn định của cấu trúc tương quan, qua đó xác định
+    những giới hạn của cơ chế thích ứng chỉ dựa trên support.
+
+    \item Khảo sát cơ chế lựa chọn tham số shrinkage không
+    giám sát dựa trên validation log-likelihood và phân tích
+    sự khác biệt giữa mục tiêu ước lượng mật độ xác suất
+    với mục tiêu phân cụm.
+
+    \item Tích hợp SACM-GMM vào pipeline VB-CGCD và đánh giá
+    ảnh hưởng của phương pháp đến khả năng học lớp mới,
+    mức độ quên kiến thức cơ sở và hiệu quả phân loại
+    end-to-end trên dữ liệu lỗi ngoại quan.
+
+    \item Phân tích sự khác biệt giữa chất lượng phân cụm
+    độc lập và hiệu quả phân loại end-to-end, từ đó xác định
+    các vấn đề cần tiếp tục nghiên cứu trong toàn bộ
+    pipeline học liên tục.
+
+\end{enumerate}
+
+Đồ án kế thừa các nguyên lý Covariance Shrinkage và
+Regularized Gaussian Mixture Model đã được nghiên cứu
+trước đó.
+
+Vì vậy, đóng góp của nghiên cứu tập trung vào việc xây dựng,
+triển khai và kiểm chứng một quy tắc covariance thích ứng
+dựa trên support trong bối cảnh khám phá lớp mới, thay vì
+khẳng định một nguyên lý covariance shrinkage hoàn toàn mới.
+
+Tính mới của quy tắc thích ứng ở cấp độ thuật toán cần
+tiếp tục được đối chiếu với các phương pháp regularized
+GMM và các bộ ước lượng covariance có liên quan.
+
+
+\section{Hạn chế của nghiên cứu}
+
+Mặc dù đã đạt được một số kết quả tích cực, phương pháp
+SACM-GMM và quá trình thực nghiệm vẫn tồn tại những hạn chế
+cần được tiếp tục nghiên cứu và hoàn thiện.
+
+
+\subsection{Giới hạn của quy tắc covariance thích ứng}
+
+Hệ số thích ứng:
+
+\begin{equation}
+    \alpha_k=
+    \frac{N_k}{N_k+\tau d}
+\end{equation}
+
+được xây dựng theo hướng heuristic dựa trên các yêu cầu
+thiết kế của phương pháp.
+
+Nghiên cứu chưa chứng minh được rằng quy tắc trên là bộ
+ước lượng tối ưu xét theo sai số covariance, hàm
+log-likelihood hoặc chất lượng phân cụm.
+
+Bên cạnh đó, bước cập nhật covariance của SACM-GMM
+không tương đương với phép cực đại hóa chính xác
+trong thuật toán EM tiêu chuẩn.
+
+Do đó, tính đơn điệu của hàm log-likelihood và các
+điều kiện hội tụ của phương pháp chưa được xác lập
+đầy đủ về mặt lý thuyết.
+
+
+\subsection{Giới hạn của việc sử dụng support}
+
+SACM-GMM sử dụng tổng responsibility $N_k$ làm đại lượng
+biểu diễn lượng dữ liệu hỗ trợ của từng thành phần Gaussian.
+
+Tuy nhiên, kết quả khảo sát bằng weighted bootstrap cho
+thấy thành phần Gaussian có lượng dữ liệu hỗ trợ lớn hơn
+không nhất thiết có cấu trúc tương quan ổn định hơn.
+
+Điều này cho thấy support chưa phản ánh đầy đủ độ tin cậy
+của các phần tử hiệp phương sai.
+
+Những yếu tố khác như sự phân bố responsibility, mức độ
+nhiễu, sự chồng lấn giữa các cụm và cấu trúc phân phối
+cũng cần được xem xét trong quá trình ước lượng covariance.
+
+
+\subsection{Sự phụ thuộc vào tham số shrinkage}
+
+Mặc dù SACM-GMM có khả năng điều chỉnh hệ số $\alpha_k$
+riêng cho từng thành phần Gaussian, phương pháp vẫn phụ
+thuộc vào siêu tham số $\tau$.
+
+Kết quả Ablation Study cho thấy không có một giá trị
+$\tau$ duy nhất đạt chất lượng phân cụm tốt nhất tại
+tất cả các giai đoạn được khảo sát.
+
+Ngoài ra, cơ chế lựa chọn tham số dựa trên validation
+log-likelihood chưa bảo đảm lựa chọn được cấu hình có
+Clustering Accuracy cao nhất.
+
+Nguyên nhân về mặt nguyên lý là khả năng mô hình hóa
+mật độ xác suất và khả năng phân biệt các lớp không
+nhất thiết có cùng điểm tối ưu.
+
+Do đó, việc xây dựng cơ chế lựa chọn shrinkage phù hợp
+mà không sử dụng nhãn thật vẫn là một vấn đề chưa được
+giải quyết hoàn toàn.
+
+
+\subsection{Khoảng cách giữa chất lượng phân cụm
+và hiệu quả End-to-End}
+
+Một hạn chế đáng chú ý của phương pháp là sự cải thiện
+chất lượng phân cụm chưa được chuyển hóa tương ứng thành
+sự cải thiện hiệu quả phân loại cuối cùng.
+
+Chẳng hạn, tại Stage 3, SACM-GMM đạt Clustering Accuracy
+97.73\% trong thực nghiệm phân cụm độc lập.
+
+Tuy nhiên, trong lần chạy end-to-end với seed 42,
+Novel Accuracy của SACM-GMM và Full-GMM đều đạt 81.82\%.
+
+Kết quả này cho thấy cần xem xét mối quan hệ giữa
+thành phần phân cụm và những thành phần tiếp theo
+trong pipeline VB-CGCD.
+
+Các yếu tố có thể ảnh hưởng đến kết quả bao gồm chất lượng
+nhãn giả, quá trình lựa chọn mẫu, sự khác biệt giữa không
+gian đặc trưng phân cụm và phân loại, cũng như cơ chế
+cập nhật bộ phân loại MNGMM.
+
+Do hai cấp độ đánh giá có mục tiêu và quy trình khác nhau,
+nghiên cứu chưa thể xác định nguyên nhân trực tiếp của
+khoảng cách trên chỉ từ các chỉ số Accuracy hiện có.
+
+
+\subsection{Giới hạn của giao thức khám phá lớp mới}
+
+Trong giao thức thực nghiệm hiện tại, pipeline vẫn sử dụng
+thông tin nhãn thật của các lớp novel tại bước căn chỉnh
+nhãn huấn luyện bằng Hungarian Matching.
+
+Mặc dù cơ chế này hỗ trợ việc thiết lập các thực nghiệm
+đối chứng, việc sử dụng thông tin nhãn thật trước khi cập
+nhật bộ phân loại chưa đáp ứng đầy đủ điều kiện khám phá
+lớp mới không sử dụng nhãn novel trong quá trình huấn luyện.
+
+Ngoài ra, số lượng lớp mới tại mỗi giai đoạn vẫn được
+xác định trước theo giao thức thực nghiệm.
+
+Do đó, phương pháp chưa giải quyết bài toán tự động xác
+định số lượng lớp mới xuất hiện trong môi trường dữ liệu
+thực tế.
+
+
+\subsection{Giới hạn về quy mô thực nghiệm}
+
+Các thực nghiệm chính của đồ án được thực hiện trên
+GC10-DET theo giao thức học tăng dần 4--2--2--2.
+
+Mặc dù phương pháp SACM-GMM không phụ thuộc trực tiếp
+vào bộ dữ liệu này, kết quả hiện tại chưa đủ để đánh giá
+khả năng tổng quát hóa trên những tập dữ liệu có đặc điểm
+phân phối và cấu trúc lớp khác nhau.
+
+Số lượng random seed được khảo sát cũng còn hạn chế.
+Việc một random seed xuất hiện trong nhiều lần chạy
+cần được xem xét khi tổng hợp kết quả thống kê.
+
+Bên cạnh đó, số lượng mẫu kiểm tra thuộc các lớp mới
+tại một số giai đoạn tương đối nhỏ. Chẳng hạn, Stage 3
+chỉ có 44 mẫu novel test, khiến sự thay đổi kết quả
+dự đoán của một mẫu tương ứng với khoảng 2.27 điểm
+phần trăm Novel Accuracy.
+
+Do đó, các kết quả thực nghiệm hiện tại chủ yếu cung cấp
+thông tin về xu hướng và tính khả thi của phương pháp,
+chưa đủ để xác lập khả năng tổng quát hóa hoặc ưu thế
+có ý nghĩa thống kê.
+
+
+\subsection{Giới hạn trong ứng dụng kiểm tra ngoại quan}
+
+Đồ án tập trung vào bài toán phân cụm và phân loại các
+vùng lỗi đã được xác định trước.
+
+Các thành phần như phát hiện vị trí lỗi, phân đoạn vùng
+lỗi, xử lý ảnh trực tiếp từ camera công nghiệp và triển
+khai trên dây chuyền sản xuất chưa được nghiên cứu đầy đủ.
+
+Vì vậy, kết quả hiện tại mới thể hiện khả năng ứng dụng
+tiềm năng của SACM-GMM trong một thành phần của hệ thống
+kiểm tra ngoại quan, chưa phải một hệ thống kiểm tra
+ngoại quan hoàn chỉnh.
+
+
+\section{Định hướng phát triển}
+
+Từ các kết quả đạt được và những hạn chế đã xác định,
+nghiên cứu đề xuất các hướng phát triển tiếp theo nhằm
+hoàn thiện SACM-GMM và nâng cao khả năng ứng dụng của
+phương pháp.
+
+
+\subsection{Phát triển cơ chế covariance thích ứng
+kết hợp Support và Stability}
+
+Hướng phát triển đầu tiên là mở rộng quy tắc thích ứng
+bằng cách kết hợp đồng thời lượng dữ liệu hỗ trợ và độ
+ổn định của cấu trúc covariance.
+
+Thay vì chỉ sử dụng tỷ lệ support trên mỗi chiều đặc
+trưng:
+
+\begin{equation}
+    s_k=\frac{N_k}{d}
+\end{equation}
+
+nghiên cứu có thể xem xét thêm một đại lượng $q_k$
+biểu diễn độ tin cậy của cấu trúc tương quan trong
+thành phần Gaussian thứ $k$.
+
+Hệ số thích ứng khi đó có thể được nghiên cứu dưới
+dạng tổng quát:
+
+\begin{equation}
+    \alpha_k=f(s_k,q_k;\tau)
+\end{equation}
+
+Trong đó, $q_k$ có thể được xây dựng từ các phép đo
+độ ổn định covariance, weighted bootstrap hoặc những
+đại lượng thống kê phù hợp khác.
+
+Mục tiêu của hướng phát triển này là tránh trường hợp
+một thành phần Gaussian được gán trọng số Full Covariance
+cao chỉ vì có lượng dữ liệu hỗ trợ lớn, trong khi cấu
+trúc tương quan thực nghiệm chưa đủ ổn định.
+
+Việc lựa chọn dạng hàm thích ứng và xác định đại lượng
+độ tin cậy phù hợp cần được nghiên cứu và kiểm chứng
+thông qua thực nghiệm bổ sung.
+
+
+\subsection{Cải tiến cơ chế lựa chọn tham số shrinkage}
+
+Một hướng nghiên cứu quan trọng là xây dựng phương pháp
+xác định tham số shrinkage mà không cần sử dụng nhãn
+thật của các lớp mới.
+
+Bên cạnh validation log-likelihood, nghiên cứu có thể
+khảo sát các tiêu chí khác như:
+
+\begin{itemize}
+
+    \item Bayesian Information Criterion (BIC).
+
+    \item Akaike Information Criterion (AIC).
+
+    \item Silhouette Score.
+
+    \item Độ ổn định của kết quả phân cụm qua các lần
+    lấy mẫu và khởi tạo khác nhau.
+
+    \item Mức độ bất định của xác suất hậu nghiệm.
+
+    \item Độ tin cậy của các nhãn giả được tạo ra.
+
+\end{itemize}
+
+Ngoài việc lựa chọn một giá trị $\tau$ chung cho toàn
+bộ mô hình, nghiên cứu có thể xem xét cơ chế xác định
+mức shrinkage riêng cho từng thành phần Gaussian.
+
+Mục tiêu là giảm sự phụ thuộc vào việc lựa chọn thủ công
+siêu tham số và nâng cao khả năng thích ứng của phương
+pháp đối với những điều kiện dữ liệu khác nhau.
+
+Tuy nhiên, các tiêu chí không giám sát trên cần được đánh
+giá thực nghiệm vì không có tiêu chí nào mặc nhiên bảo
+đảm tối ưu chất lượng phân cụm theo nhãn thật.
+
+
+\subsection{Hoàn thiện cơ sở toán học của SACM-GMM}
+
+Nghiên cứu có thể tiếp tục xây dựng hàm mục tiêu có
+regularization hoặc mô hình xác suất phù hợp nhằm
+giải thích bước cập nhật covariance thích ứng.
+
+Một hướng tiếp cận là nghiên cứu mối liên hệ giữa
+Covariance Shrinkage, các phương pháp ước lượng
+Maximum a Posteriori (MAP) và các phân phối tiên
+nghiệm đối với ma trận hiệp phương sai.
+
+Việc xác lập một hàm mục tiêu phù hợp có thể tạo cơ sở
+để phân tích các tính chất hội tụ và đánh giá mức độ
+tối ưu của quy tắc covariance thích ứng.
+
+Bên cạnh đó, cần thực hiện đối chứng giữa quy tắc
+heuristic hiện tại và các bộ ước lượng shrinkage
+được xác định bằng công thức phân tích, bao gồm
+những phương pháp regularized GMM đã được công bố.
+
+
+\subsection{Cải thiện chất lượng nhãn giả}
+
+Trong pipeline VB-CGCD, nhãn giả đóng vai trò cung cấp
+tín hiệu huấn luyện cho quá trình học các lớp mới.
+
+Do đó, một hướng phát triển tiếp theo là nghiên cứu
+các cơ chế khai thác thông tin xác suất hậu nghiệm
+do SACM-GMM tạo ra.
+
+Thay vì chỉ sử dụng nhãn cụm cứng:
+
+\begin{equation}
+    \hat{c}_i=\arg\max_k r_{ik}
+\end{equation}
+
+nghiên cứu có thể xem xét việc sử dụng toàn bộ vector
+responsibility:
+
+\begin{equation}
+    \mathbf{r}_i=
+    (r_{i1},r_{i2},\ldots,r_{iK})
+\end{equation}
+
+Thông tin này có thể hỗ trợ đánh giá mức độ bất định
+của từng mẫu và xây dựng cơ chế học từ nhãn giả có
+trọng số.
+
+Các mẫu có xác suất hậu nghiệm phân bố không rõ ràng
+giữa nhiều thành phần Gaussian có thể được xử lý khác
+với những mẫu có mức độ tin cậy cao.
+
+Ngoài ra, cần nghiên cứu các cơ chế lọc nhiễu, lựa chọn
+mẫu đáng tin cậy và điều chỉnh nhãn giả mà không sử dụng
+thông tin nhãn thật của các lớp mới.
+
+Đây là hướng phát triển nhằm khai thác hiệu quả hơn
+những thông tin thu được từ thành phần phân cụm.
+
+
+\subsection{Cải thiện sự kết nối giữa phân cụm
+và bộ phân loại}
+
+Kết quả thực nghiệm cho thấy chất lượng phân cụm cao
+chưa bảo đảm hiệu quả phân loại end-to-end cao hơn.
+
+Do đó, nghiên cứu cần tiếp tục phân tích luồng thông tin
+giữa SACM-GMM và bộ phân loại MNGMM trong pipeline VB-CGCD.
+
+Các hướng khảo sát bao gồm:
+
+\begin{itemize}
+
+    \item Đánh giá sự khác biệt giữa không gian đặc trưng
+    PCA phục vụ phân cụm và phân loại.
+
+    \item Phân tích chất lượng nhãn giả trước và sau quá
+    trình căn chỉnh nhãn.
+
+    \item Đánh giá Precision, Recall và F1-score của cơ
+    chế lựa chọn mẫu thuộc lớp mới.
+
+    \item Khảo sát ảnh hưởng của chất lượng nhãn giả
+    đến quá trình tối ưu hóa bộ phân loại.
+
+    \item Đánh giá sự thay đổi của ranh giới phân loại
+    giữa các lớp cũ và lớp mới.
+
+    \item Phân tích kết quả dự đoán ở cấp độ từng mẫu
+    nhằm xác định những trường hợp được cải thiện hoặc
+    suy giảm sau khi tích hợp SACM-GMM.
+
+\end{itemize}
+
+Việc nghiên cứu đồng thời thành phần phân cụm và bộ phân
+loại có thể giúp xác định rõ hơn những yếu tố hạn chế
+hiệu quả của SACM-GMM trong toàn bộ pipeline.
+
+
+\subsection{Hoàn thiện giao thức khám phá lớp mới
+không sử dụng nhãn thật}
+
+Để nâng cao tính phù hợp với môi trường thực tế,
+nghiên cứu cần xây dựng cơ chế tạo và quản lý nhãn
+của các lớp mới mà không sử dụng thông tin nhãn novel
+trong quá trình huấn luyện.
+
+Thay vì sử dụng Hungarian Matching với nhãn thật để
+căn chỉnh nhãn huấn luyện, nghiên cứu có thể xem xét
+việc cấp định danh riêng cho các cụm mới và duy trì
+tính nhất quán của những định danh này qua các giai
+đoạn học liên tục.
+
+Hungarian Matching với nhãn thật khi đó chỉ được
+sử dụng trong quá trình đánh giá sau huấn luyện.
+
+Bên cạnh đó, cần nghiên cứu khả năng tự động ước lượng
+số lượng lớp mới xuất hiện tại mỗi giai đoạn, thay vì
+giả định số lượng thành phần Gaussian đã được xác định
+trước.
+
+Những cải tiến này hướng đến việc xây dựng một hệ
+thống có khả năng thích ứng với các dạng lỗi mới chưa
+được xác định trong môi trường sản xuất thực tế.
+
+
+\subsection{Mở rộng quy mô và độ tin cậy của thực nghiệm}
+
+Để đánh giá khả năng tổng quát hóa của phương pháp,
+nghiên cứu cần mở rộng thực nghiệm trên nhiều bộ dữ
+liệu khác nhau.
+
+Trong lĩnh vực kiểm tra ngoại quan, NEU-DET là một
+trong những bộ dữ liệu có thể được sử dụng để kiểm
+chứng khả năng áp dụng của SACM-GMM.
+
+Ngoài ra, việc đánh giá trên những benchmark phổ biến
+của bài toán C-GCD như CIFAR-100, TinyImageNet,
+ImageNet-100 và CUB-200 cũng có thể cung cấp thêm
+thông tin về hiệu quả của phương pháp ngoài phạm vi
+dữ liệu lỗi công nghiệp.
+
+Các thực nghiệm tiếp theo cần được tổ chức với nhiều
+giao thức phân chia lớp, mức độ mất cân bằng dữ liệu
+và số lượng mẫu hỗ trợ khác nhau.
+
+Đồng thời, cần tăng số lượng random seed độc lập,
+kiểm soát các điều kiện đối chứng và sử dụng phương
+pháp tổng hợp kết quả có trọng số bằng nhau giữa các
+seed.
+
+Việc mở rộng quy mô thực nghiệm và thực hiện các phép
+kiểm định thống kê phù hợp sẽ giúp đánh giá đáng tin
+cậy hơn mức độ cải thiện và độ ổn định của SACM-GMM.
+
+
+\subsection{Phát triển ứng dụng kiểm tra ngoại quan
+trong thực tế}
+
+Về lâu dài, SACM-GMM có thể được nghiên cứu như một
+thành phần trong hệ thống kiểm tra ngoại quan có khả
+năng học và thích ứng liên tục.
+
+Một hệ thống hoàn chỉnh có thể bao gồm các thành phần:
+
+\begin{enumerate}
+
+    \item Thu nhận dữ liệu hình ảnh từ dây chuyền
+    sản xuất.
+
+    \item Phát hiện và định vị các vùng khuyết tật
+    trên bề mặt sản phẩm.
+
+    \item Trích xuất đặc trưng của những vùng lỗi
+    được phát hiện.
+
+    \item Phân cụm dữ liệu và khám phá những dạng
+    lỗi chưa được biết trước.
+
+    \item Xác nhận các lớp lỗi mới thông qua cơ chế
+    tương tác với chuyên gia kiểm định chất lượng.
+
+    \item Cập nhật mô hình phân loại trong khi duy
+    trì khả năng nhận diện các lỗi đã biết.
+
+    \item Theo dõi chất lượng dự đoán và sự thay đổi
+    của phân phối dữ liệu trong quá trình vận hành.
+
+\end{enumerate}
+
+Trong mô hình ứng dụng này, SACM-GMM có thể đóng vai
+trò hỗ trợ phân nhóm các dạng lỗi mới, từ đó giảm
+khối lượng dữ liệu cần được kiểm tra và gán nhãn
+thủ công bởi chuyên gia.
+
+Tuy nhiên, khả năng ứng dụng thực tế cần được đánh giá
+thêm thông qua các tiêu chí như thời gian xử lý, chi phí
+tính toán, độ tin cậy, tỷ lệ bỏ sót lỗi và khả năng
+thích ứng với sự thay đổi của điều kiện sản xuất.
+
+
+\section{Kết luận chung}
+
+Thông qua quá trình nghiên cứu, đồ án đã xây dựng,
+triển khai và kiểm chứng phương pháp SACM-GMM nhằm
+cải thiện cơ chế ước lượng ma trận hiệp phương sai
+trong thành phần phân cụm của pipeline VB-CGCD.
+
+Kết quả thực nghiệm cho thấy việc điều chỉnh covariance
+dựa trên lượng dữ liệu hỗ trợ của từng thành phần
+Gaussian có tiềm năng cải thiện chất lượng phân cụm
+và hạn chế sự dao động của kết quả trong một số điều
+kiện dữ liệu.
+
+Khi được tích hợp vào toàn bộ pipeline VB-CGCD,
+SACM-GMM ghi nhận những cải thiện nhẹ về độ chính xác
+trung bình, khả năng học lớp mới và mức độ duy trì
+kiến thức cơ sở trong tập hợp các lần chạy được khảo sát.
+
+Tuy nhiên, hiệu quả cải thiện chưa đồng đều giữa các
+lần thực nghiệm, đồng thời sự gia tăng chất lượng
+phân cụm chưa được chuyển hóa tương ứng thành sự gia
+tăng hiệu quả phân loại end-to-end.
+
+Những kết quả đạt được cung cấp cơ sở thực nghiệm
+để tiếp tục nghiên cứu các phương pháp ước lượng
+covariance thích ứng, nâng cao chất lượng nhãn giả
+và cải thiện sự phối hợp giữa thành phần phân cụm
+với bộ phân loại trong môi trường học liên tục.
+
+Về lâu dài, việc hoàn thiện các cơ chế trên có thể
+góp phần phát triển những hệ thống kiểm tra ngoại quan
+có khả năng khám phá các dạng lỗi mới, thích ứng với
+sự thay đổi của dữ liệu và giảm sự phụ thuộc vào quá
+trình gán nhãn thủ công trong sản xuất công nghiệp.

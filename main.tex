@@ -1,0 +1,153 @@
+\documentclass[13pt]{report}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{tgtermes}
+\usepackage{fontspec}
+\usepackage{graphicx}   % cho \resizebox
+% \usepackage{biblatex}
+% \usepackage[
+%     backend=biber,
+%     style=numeric,
+%     sorting=none
+% ]{biblatex}
+% \addbibresource{sections/ref.bib}
+% \usepackage{pgfsys}
+% \usepackage{transparent}
+
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\setmainfont{Times New Roman}
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usepackage{amsfonts} % Cung cấp các phông chữ toán học chuyên dụng
+\usepackage{amssymb}  % Cung cấp hệ thống các ký hiệu toán học đầy đủ (như tập số thực \mathbb{R})
+\usepackage{multirow}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tabularx}
+\usetikzlibrary{positioning}
+\usepackage{anyfontsize}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{lscape}
+\linespread{1.5}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{pgfgantt}
+\usepackage{xcolor}
+\hypersetup{
+    colorlinks,
+    citecolor=black,
+    filecolor=black,
+    linkcolor=black,
+    urlcolor=black
+}
+\usepackage{indentfirst}
+\usepackage{subcaption}
+\usepackage[vietnamese]{babel}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\chaptername}{Chương}
+\newcommand{\first}[1]{\textbf{#1}}
+\newcommand{\second}[1]{\underline{#1}}
+\newcommand{\stage}[1]{Stage~#1}
+\newcommand{\proposed}{Ours}
+\lstset{
+    basicstyle=\small\ttfamily, % Small font size
+    numbers=left,
+    frame=single,
+}
+\usepackage{pgfplots} % Required for the TikZ figure
+\pgfplotsset{compat=1.17} % Ensure compatibility with the latest version of pgfplots
+\setlength{\parindent}{2em}
+\newcommand{\Khang}[1]{\textcolor{red!70!pink}{\textbf{\textit{#1}}}}
+% \DeclareLanguageMapping{vietnamese}{english}
+% Define chapter font size to be 15pt
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\frenchspacing
+\usepackage{amsmath}  % Cung cấp môi trường align, cấu trúc ma trận, toán tử nâng cao
+\usepackage{bm}
+
+\begin{document}
+
+\input{sections/cover-page}
+\setmainfont{Times New Roman}
+
+\clearpage
+\pagenumbering{roman} 
+
+% \input{work}X
+
+% \input{sections/ins-signature}
+
+\input{sections/decl-of-authen}
+
+\input{sections/ack}
+
+\input{sections/abstract}
+
+\input{sections/table-of-glossary}
+
+% \input{sections/list-of-abbreviations}
+
+\input{sections/contents}
+
+\listoftables
+\newpage
+
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+\chapter{Giới thiệu}
+
+
+\input{sections/1.Introduction/1.1.Motivation}
+
+\input{sections/1.Introduction/1.2.Goals}
+
+\input{sections/1.Introduction/1.3.Scope}
+
+\input{sections/1.Introduction/1.4.Thesis-structure}
+
+\chapter{Các công trình nghiên cứu liên quan}
+
+\input{sections/2. Related works/NCD}
+
+\chapter{Cơ sở lý thuyết và các phương pháp liên quan}
+
+
+\input{sections/3.CSLT/VB-CGCD}
+
+\chapter{Phương pháp đề xuất}
+
+\input{sections/4. Pipeline/Pipeline}
+
+\chapter{Quá trình thực nghiệm và cơ sở hình thành phương pháp đề xuất}
+\input{sections/4.1 KQNC dẫn đến đề xuất/KQNC}
+
+\chapter{Thực nghiệm và kết quả}
+
+\input{sections/5.Experiment/Experiment}
+\input{sections/5.Experiment/kq}
+% \input{sections/5.Experiment/Thaoluan}
+
+
+\chapter{Tổng kết và định hướng phát triển}
+
+\input{sections/6.Conclusion/summary}
+% \input{sections/references}   
+
+\input{sections/appendixes/appendix}
+\input{sections/appendixes/plan}
+% add appendix later on
+% \addcontentsline{toc}{section}{\textbf{Tài liệu tham khảo}}
+\bibliography{main}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibliographystyle{unsrtnat}
+\end{document}

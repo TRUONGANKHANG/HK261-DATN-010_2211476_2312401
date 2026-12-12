@@ -1,0 +1,501 @@
+
+\section{Kết quả thực nghiệm}
+\label{sec:experimental_results}
+
+Sau quá trình xây dựng và kiểm chứng phương pháp SACM-GMM ở cấp độ phân cụm độc lập, nghiên cứu tiến hành tích hợp phương pháp đề xuất vào toàn bộ pipeline VB-CGCD nhằm đánh giá ảnh hưởng của cơ chế covariance thích ứng đến hiệu quả học liên tục.
+
+Thực nghiệm được thực hiện trên môi trường điện toán đám mây Kaggle, sử dụng bộ dữ liệu GC10-DET theo giao thức học tăng dần 4--2--2--2, bao gồm một giai đoạn học các lớp cơ sở và ba giai đoạn học trực tuyến.
+
+Hai cấu hình được sử dụng để so sánh trực tiếp bao gồm:
+
+\begin{itemize}
+    \item \textbf{VB-CGCD + Full-GMM:} Pipeline VB-CGCD sử dụng Gaussian Mixture Model với ma trận hiệp phương sai đầy đủ.
+
+    \item \textbf{VB-CGCD + SACM-GMM:} Pipeline VB-CGCD tích hợp cơ chế ước lượng ma trận hiệp phương sai thích ứng được đề xuất.
+\end{itemize}
+
+Các kết quả được phân tích nhằm xác định liệu sự cải thiện chất lượng phân cụm của SACM-GMM có được chuyển hóa thành sự cải thiện khả năng học lớp mới và duy trì kiến thức cũ trong toàn bộ hệ thống hay không.
+
+
+\subsection{Kết quả thực nghiệm End-to-End theo từng giai đoạn}
+
+Bảng~\ref{tab:main_all} trình bày kết quả so sánh giữa hai phương pháp trên bộ dữ liệu GC10-DET với random seed bằng 42.
+
+Hai cấu hình sử dụng cùng số chiều đặc trưng ban đầu, cùng số chiều PCA phục vụ phân cụm và phân loại, cùng giao thức tổ chức dữ liệu và cùng SVI key.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh kết quả End-to-End giữa Full-GMM và SACM-GMM trên GC10-DET với seed 42}
+    \label{tab:main_all}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{clcccc}
+        \toprule
+
+        \textbf{Stage}
+        & \textbf{Method}
+        & \textbf{All}
+        & \textbf{Old}
+        & \textbf{Novel}
+        & \textbf{S0} \\
+
+        \midrule
+
+        0 & VB-CGCD + Full-GMM
+        & 100.00 & 100.00 & -- & 100.00 \\
+
+        0 & VB-CGCD + SACM-GMM
+        & 100.00 & 100.00 & -- & 100.00 \\
+
+        \midrule
+
+        1 & VB-CGCD + Full-GMM
+        & 94.61 & 93.08 & 96.38 & 93.08 \\
+
+        1 & VB-CGCD + SACM-GMM
+        & 94.61 & 93.08 & 96.38 & 93.08 \\
+
+        \midrule
+
+        2 & VB-CGCD + Full-GMM
+        & \textbf{89.76}
+        & \textbf{92.93}
+        & 66.25
+        & 92.45 \\
+
+        2 & VB-CGCD + SACM-GMM
+        & 89.61
+        & 92.76
+        & 66.25
+        & 92.45 \\
+
+        \midrule
+
+        3 & VB-CGCD + Full-GMM
+        & \textbf{88.58}
+        & \textbf{89.02}
+        & 81.82
+        & 92.45 \\
+
+        3 & VB-CGCD + SACM-GMM
+        & 88.30
+        & 88.72
+        & 81.82
+        & 92.45 \\
+
+        \bottomrule
+    \end{tabular}
+    }
+
+    \vspace{2mm}
+
+    {\small Đơn vị: Accuracy (\%).}
+\end{table}
+
+
+\subsubsection{Kết quả tại Stage 0}
+
+Tại Stage 0, cả hai cấu hình đều đạt độ chính xác 100\% trên tập kiểm tra gồm 318 mẫu thuộc bốn lớp cơ sở.
+
+Kết quả tương đồng là phù hợp với kiến trúc của phương pháp, do SACM-GMM được sử dụng tại thành phần phân cụm trong các giai đoạn học tăng dần và không trực tiếp thay đổi quá trình học có giám sát tại Stage 0.
+
+Kết quả này cung cấp điểm xuất phát chung để so sánh khả năng học liên tục của hai cấu hình trong các giai đoạn tiếp theo.
+
+
+\subsubsection{Kết quả tại Stage 1}
+
+Sau khi bổ sung hai lớp mới đầu tiên, cả Full-GMM và SACM-GMM đều đạt All Accuracy 94.61\%.
+
+Old Accuracy và Novel Accuracy lần lượt đạt 93.08\% và 96.38\%.
+
+Xét theo số lượng mẫu thực tế, cả hai cấu hình đều phân loại đúng 562 trên tổng số 594 mẫu kiểm tra.
+
+Trong đó, có 296 trên 318 mẫu thuộc các lớp cũ và 266 trên 276 mẫu thuộc các lớp mới được phân loại chính xác.
+
+Kết quả cho thấy việc tích hợp SACM-GMM không làm thay đổi các chỉ số đánh giá end-to-end tại Stage 1 trong lần chạy được khảo sát.
+
+
+\subsubsection{Kết quả tại Stage 2}
+
+Tại Stage 2, Full-GMM đạt All Accuracy 89.76\%, trong khi SACM-GMM đạt 89.61\%.
+
+Mức chênh lệch giữa hai phương pháp là khoảng 0.15 điểm phần trăm, tương ứng với một mẫu phân loại đúng trên tổng số 674 mẫu kiểm tra.
+
+Đối với Old Accuracy, Full-GMM đạt 92.93\%, cao hơn SACM-GMM khoảng 0.17 điểm phần trăm.
+
+Tuy nhiên, Novel Accuracy của cả hai phương pháp đều đạt 66.25\%, tương ứng với 53 trên 80 mẫu thuộc lớp mới được phân loại chính xác.
+
+Kết quả này cho thấy cơ chế covariance thích ứng chưa cải thiện khả năng nhận diện các lớp mới tại Stage 2 trong cấu hình end-to-end hiện tại.
+
+Đây cũng là giai đoạn mà các thực nghiệm phân cụm độc lập ghi nhận nhiều khó khăn trong việc phân tách các lớp mới.
+
+Mặc dù một số cấu hình SACM-GMM đạt chất lượng phân cụm cao hơn Full-GMM, lợi ích đó chưa được phản ánh tương ứng trong kết quả phân loại end-to-end.
+
+
+\subsubsection{Kết quả tại Stage 3}
+
+Sau khi hoàn thành toàn bộ các giai đoạn học tăng dần, Full-GMM đạt All Accuracy 88.58\%, trong khi SACM-GMM đạt 88.30\%.
+
+Chênh lệch giữa hai phương pháp được xác định:
+
+\begin{equation}
+    \Delta ACC_{\mathrm{all}}
+    =
+    88.30-88.58
+    =
+    -0.28
+\end{equation}
+
+điểm phần trăm.
+
+Xét theo số lượng mẫu, Full-GMM phân loại đúng 636 trên 718 mẫu kiểm tra, trong khi SACM-GMM phân loại đúng 634 mẫu.
+
+Đối với Novel Accuracy, cả hai phương pháp đều đạt 81.82\%, tương ứng với 36 trên 44 mẫu thuộc các lớp mới.
+
+S0 Accuracy của hai cấu hình cũng đạt cùng giá trị 92.45\%.
+
+Sự khác biệt về độ chính xác tổng thể giữa hai phương pháp xuất phát từ kết quả trên tập lớp cũ. Full-GMM phân loại đúng 600 trên 674 mẫu thuộc lớp cũ, trong khi SACM-GMM phân loại đúng 598 mẫu.
+
+Như vậy, tại Stage 3, SACM-GMM đạt hiệu quả phân loại tổng thể gần tương đương Full-GMM nhưng chưa mang lại sự cải thiện về All Accuracy trong lần chạy seed 42.
+
+
+\subsection{Phân tích mức chênh lệch giữa các phương pháp}
+
+Để định lượng ảnh hưởng của SACM-GMM, nghiên cứu xác định mức chênh lệch của từng chỉ số đánh giá theo công thức:
+
+\begin{equation}
+    \Delta ACC
+    =
+    ACC_{\mathrm{SACM}}
+    -
+    ACC_{\mathrm{Full}}
+\end{equation}
+
+Trong đó, giá trị dương biểu thị sự cải thiện của SACM-GMM so với Full-GMM, trong khi giá trị âm biểu thị mức suy giảm tương ứng.
+
+Bảng~\ref{tab:end_to_end_difference} trình bày kết quả so sánh tại từng giai đoạn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Chênh lệch Accuracy giữa SACM-GMM và Full-GMM}
+    \label{tab:end_to_end_difference}
+
+    \begin{tabular}{ccccc}
+        \toprule
+
+        \textbf{Stage}
+        & $\Delta$ \textbf{All}
+        & $\Delta$ \textbf{Old}
+        & $\Delta$ \textbf{Novel}
+        & $\Delta$ \textbf{S0} \\
+
+        \midrule
+
+        0 & 0.00 & 0.00 & --   & 0.00 \\
+        1 & 0.00 & 0.00 & 0.00 & 0.00 \\
+        2 & -0.15 & -0.17 & 0.00 & 0.00 \\
+        3 & -0.28 & -0.30 & 0.00 & 0.00 \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{2mm}
+
+    {\small Đơn vị: Điểm phần trăm.}
+\end{table}
+
+Kết quả cho thấy sự khác biệt về hiệu quả end-to-end giữa hai phương pháp tương đối nhỏ trong lần thực nghiệm được khảo sát.
+
+SACM-GMM không làm thay đổi Novel Accuracy và S0 Accuracy tại tất cả các online stages.
+
+Trong khi đó, Old Accuracy và All Accuracy giảm nhẹ tại Stage 2 và Stage 3.
+
+Để diễn giải rõ hơn mức độ khác biệt, nghiên cứu tiếp tục đối chiếu số lượng mẫu được phân loại đúng trên tập kiểm tra tích lũy.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh số lượng mẫu được phân loại đúng qua từng giai đoạn}
+    \label{tab:end_to_end_correct_samples}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{ccccc}
+        \toprule
+
+        \textbf{Stage}
+        & \textbf{Tổng số mẫu}
+        & \textbf{Full-GMM}
+        & \textbf{SACM-GMM}
+        & \textbf{Chênh lệch} \\
+
+        \midrule
+
+        0 & 318 & 318 & 318 & 0  \\
+        1 & 594 & 562 & 562 & 0  \\
+        2 & 674 & 605 & 604 & -1 \\
+        3 & 718 & 636 & 634 & -2 \\
+
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+Xét trên tổng số mẫu được đánh giá, SACM-GMM phân loại đúng ít hơn Full-GMM một mẫu tại Stage 2 và hai mẫu tại Stage 3.
+
+Những khác biệt này chưa cung cấp đủ bằng chứng để khẳng định phương pháp nào có ưu thế rõ rệt về hiệu quả end-to-end.
+
+Việc thực hiện thêm các lần chạy với nhiều random seed và kiểm soát các điều kiện đối chứng là cần thiết để đánh giá mức độ ổn định của sự khác biệt.
+
+
+\subsection{Đánh giá mức độ quên và khả năng học lớp mới}
+
+Bên cạnh các chỉ số Accuracy tại từng giai đoạn, nghiên cứu sử dụng hai chỉ số tổng hợp là mức độ quên kiến thức cơ sở $\mathcal{M}_f$ và khả năng học lớp mới trung bình $\mathcal{M}_d$.
+
+Hai chỉ số này cho phép đánh giá đồng thời khả năng duy trì kiến thức ban đầu và khả năng thích ứng với các lớp mới trong toàn bộ quá trình học liên tục.
+
+
+\subsubsection{Mức độ quên kiến thức cơ sở}
+
+Đối với Full-GMM, mức độ quên kiến thức cơ sở được xác định:
+
+\begin{equation}
+    \mathcal{M}_f^{\mathrm{Full}}
+    =
+    100-92.452830
+    =
+    7.547170
+\end{equation}
+
+Tương tự, đối với SACM-GMM:
+
+\begin{equation}
+    \mathcal{M}_f^{\mathrm{SACM}}
+    =
+    100-92.452830
+    =
+    7.547170
+\end{equation}
+
+Cả hai phương pháp đều ghi nhận mức suy giảm độ chính xác trên tập lớp cơ sở khoảng 7.55 điểm phần trăm.
+
+Kết quả cho thấy hai cấu hình duy trì khả năng nhận diện các lớp cơ sở tương đương nhau theo chỉ số $\mathcal{M}_f$.
+
+Tuy nhiên, chỉ số này không phản ánh đầy đủ khả năng duy trì kiến thức đối với các lớp được bổ sung trong những giai đoạn học trung gian.
+
+
+\subsubsection{Khả năng học lớp mới trung bình}
+
+Chỉ số $\mathcal{M}_d$ được xác định bằng trung bình cộng của Novel Accuracy qua ba online stages.
+
+Đối với Full-GMM:
+
+\begin{equation}
+    \mathcal{M}_d^{\mathrm{Full}}
+    =
+    \frac{
+        96.376812+66.25+81.818182
+    }{3}
+    \approx81.48
+\end{equation}
+
+Đối với SACM-GMM:
+
+\begin{equation}
+    \mathcal{M}_d^{\mathrm{SACM}}
+    =
+    \frac{
+        96.376812+66.25+81.818182
+    }{3}
+    \approx81.48
+\end{equation}
+
+Bảng~\ref{tab:forgetting_novelty} trình bày kết quả tổng hợp của hai phương pháp.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh mức độ quên kiến thức cơ sở và khả năng học lớp mới trên GC10-DET với seed 42}
+    \label{tab:forgetting_novelty}
+
+    \begin{tabular}{lcc}
+        \toprule
+
+        \textbf{Method}
+        & $\mathcal{M}_f\downarrow$
+        & $\mathcal{M}_d\uparrow$ \\
+
+        \midrule
+
+        VB-CGCD + Full-GMM
+        & 7.55 & 81.48 \\
+
+        VB-CGCD + SACM-GMM
+        & 7.55 & 81.48 \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{2mm}
+
+    {\small $\mathcal{M}_f$: điểm phần trăm;
+    $\mathcal{M}_d$: phần trăm.}
+\end{table}
+
+Kết quả cho thấy SACM-GMM duy trì khả năng học lớp mới trung bình và mức độ quên kiến thức cơ sở tương đương Full-GMM trong cấu hình thực nghiệm seed 42.
+
+Điều này cho thấy việc thay đổi cơ chế cập nhật covariance trong thành phần GMM chưa tạo ra sự cải thiện đối với hai chỉ số tổng hợp đang được khảo sát.
+
+
+\subsection{Phân tích quá trình lựa chọn mẫu thuộc lớp mới}
+
+Trong quá trình cập nhật bộ phân loại MNGMM, pipeline VB-CGCD thực hiện lựa chọn các mẫu được dự đoán thuộc những lớp mới để phục vụ quá trình tối ưu hóa tiếp theo.
+
+Nghiên cứu theo dõi số lượng mẫu được lựa chọn tại mỗi online stage nhằm khảo sát ảnh hưởng của SACM-GMM đến quá trình cập nhật bộ phân loại.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Số lượng mẫu được lựa chọn là thuộc lớp mới tại từng online stage}
+    \label{tab:novel_sample_selection}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{ccccc}
+        \toprule
+
+        \textbf{Stage}
+        & \textbf{Tổng mẫu train}
+        & \textbf{Novel thực tế}
+        & \textbf{Full-GMM}
+        & \textbf{SACM-GMM} \\
+
+        \midrule
+
+        1 & 903 & 823 & 834 & 834 \\
+        2 & 365 & 245 & 275 & 275 \\
+        3 & 280 & 120 & 169 & 169 \\
+
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+Tại Stage 1, cả hai phương pháp đều lựa chọn 834 trên tổng số 903 mẫu huấn luyện.
+
+Tại Stage 2, số lượng mẫu được lựa chọn giảm xuống còn 275 trên tổng số 365 mẫu.
+
+Tại Stage 3, cả hai cấu hình đều lựa chọn 169 trên tổng số 280 mẫu huấn luyện.
+
+Kết quả cho thấy số lượng mẫu được lựa chọn là thuộc lớp mới giống nhau giữa hai cấu hình trong cả ba online stages.
+
+Tuy nhiên, sự tương đồng về số lượng mẫu được lựa chọn không đồng nghĩa với việc hai phương pháp lựa chọn chính xác cùng một tập mẫu.
+
+Bên cạnh đó, số lượng mẫu được lựa chọn tại mỗi giai đoạn đều lớn hơn số lượng mẫu thực tế thuộc các lớp mới.
+
+Chênh lệch giữa hai đại lượng lần lượt là 11, 30 và 49 mẫu tại Stage 1, Stage 2 và Stage 3.
+
+Kết quả này cho thấy cần tiếp tục phân tích chất lượng của quá trình lựa chọn mẫu, đặc biệt là khả năng phân biệt giữa các mẫu thuộc lớp cũ và lớp mới.
+
+Để đánh giá chính xác hơn, cần thu thập thông tin dự đoán ở cấp độ từng mẫu và xây dựng confusion matrix cho quá trình nhận diện dữ liệu thuộc lớp mới.
+
+Do các log hiện tại chỉ cung cấp số lượng mẫu được lựa chọn, nghiên cứu chưa thể xác định chính xác Precision, Recall hoặc F1-score của quá trình này.
+
+
+\subsection{Phân tích mối quan hệ giữa chất lượng phân cụm và hiệu quả End-to-End}
+
+Một trong những mục tiêu chính của đồ án là kiểm chứng liệu việc cải thiện chất lượng phân cụm có dẫn đến sự cải thiện tương ứng về hiệu quả học liên tục của toàn bộ pipeline hay không.
+
+Trong các thực nghiệm phân cụm độc lập được trình bày ở Chương 5, SACM-GMM với $\tau=2$ cho thấy khả năng cải thiện Clustering Accuracy trên tập novel test, đặc biệt tại Stage 3.
+
+Bảng~\ref{tab:clustering_vs_end_to_end} tổng hợp kết quả ở hai cấp độ đánh giá.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Đối chiếu kết quả phân cụm độc lập và Novel Accuracy End-to-End}
+    \label{tab:clustering_vs_end_to_end}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{ccccc}
+        \toprule
+
+        \multirow{2}{*}{\textbf{Stage}}
+        & \multicolumn{2}{c}{\textbf{Clustering ACC}}
+        & \multicolumn{2}{c}{\textbf{End-to-End Novel ACC}} \\
+
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+
+        & Full-GMM
+        & SACM ($\tau=2$)
+        & Full-GMM
+        & SACM-GMM \\
+
+        \midrule
+
+        1 & 95.65 & 96.01 & 96.38 & 96.38 \\
+        2 & 76.25 & 77.50 & 66.25 & 66.25 \\
+        3 & 77.27 & 97.73 & 81.82 & 81.82 \\
+
+        \bottomrule
+    \end{tabular}
+    }
+
+    \vspace{2mm}
+
+    {\small Đơn vị: Accuracy (\%).}
+\end{table}
+
+Kết quả tại Stage 3 cho thấy SACM-GMM với $\tau=2$ đạt Clustering Accuracy 97.73\%, cao hơn Full-GMM với 77.27\%.
+
+Tuy nhiên, khi đánh giá trên toàn bộ pipeline VB-CGCD, Novel Accuracy của cả hai phương pháp đều đạt 81.82\%.
+
+Như vậy, sự cải thiện chất lượng phân cụm trong thực nghiệm độc lập chưa được chuyển hóa thành sự cải thiện tương ứng về khả năng phân loại các lớp mới trong lần thực nghiệm end-to-end đang được khảo sát.
+
+Cần lưu ý rằng Clustering Accuracy và End-to-End Novel Accuracy được đo ở hai cấp độ khác nhau.
+
+Clustering Accuracy phản ánh mức độ phù hợp giữa kết quả phân cụm và cấu trúc lớp thật sau đối sánh nhãn.
+
+Trong khi đó, End-to-End Novel Accuracy phản ánh kết quả dự đoán cuối cùng của bộ phân loại sau quá trình cập nhật mô hình.
+
+Do đó, sự chênh lệch giữa hai chỉ số không thể được xem trực tiếp là lượng thông tin bị mất trong quá trình huấn luyện bộ phân loại.
+
+Ngoài ra, chất lượng phân loại end-to-end có thể chịu ảnh hưởng bởi nhiều yếu tố khác, bao gồm:
+
+\begin{itemize}
+    \item Chất lượng và sự phân bố của các nhãn giả được tạo ra từ thành phần phân cụm.
+
+    \item Cơ chế Hungarian Matching được sử dụng để căn chỉnh nhãn.
+
+    \item Quá trình lựa chọn mẫu được dự đoán thuộc các lớp mới.
+
+    \item Sự khác biệt giữa không gian đặc trưng phân cụm và không gian đặc trưng phân loại.
+
+    \item Quá trình tối ưu hóa bộ phân loại MNGMM bằng Stochastic Variational Inference.
+
+    \item Khả năng phân biệt giữa các lớp cũ và lớp mới trong quá trình cập nhật mô hình.
+\end{itemize}
+
+Những yếu tố trên là các giả thuyết cần được kiểm chứng thêm, chưa phải nguyên nhân trực tiếp đã được xác định bằng thực nghiệm.
+
+Kết quả này đặt ra nhu cầu nghiên cứu sâu hơn về cách khai thác chất lượng phân cụm trong quá trình cập nhật bộ phân loại, thay vì chỉ tập trung tối ưu hóa thành phần GMM một cách độc lập.
+
+
+\subsection{Nhận xét tổng hợp}
+
+Các thực nghiệm end-to-end với random seed bằng 42 cho thấy SACM-GMM đạt hiệu quả phân loại gần tương đương Full-GMM trong toàn bộ quá trình học tăng dần.
+
+Tại Stage 1, hai phương pháp đạt kết quả giống nhau trên tất cả các chỉ số đánh giá.
+
+Tại Stage 2 và Stage 3, SACM-GMM ghi nhận mức suy giảm nhẹ về All Accuracy và Old Accuracy, trong khi Novel Accuracy và S0 Accuracy không thay đổi.
+
+Sau khi hoàn thành toàn bộ quá trình học liên tục, SACM-GMM đạt All Accuracy 88.30\%, Novel Accuracy 81.82\% và S0 Accuracy 92.45\%.
+
+Bên cạnh đó, cả hai phương pháp đạt mức độ quên kiến thức cơ sở $\mathcal{M}_f=7.55$ điểm phần trăm và khả năng học lớp mới trung bình $\mathcal{M}_d=81.48\%$.
+
+Các kết quả trên cho thấy việc tích hợp SACM-GMM vào pipeline VB-CGCD là khả thi về mặt triển khai và duy trì được hiệu quả học liên tục ở mức gần tương đương phương pháp đối chứng trong cấu hình đang được khảo sát.
+
+Tuy nhiên, kết quả hiện tại chưa cung cấp đủ bằng chứng để khẳng định SACM-GMM vượt trội hơn Full-GMM về hiệu quả end-to-end.
+
+Đặc biệt, sự cải thiện đáng kể về chất lượng phân cụm độc lập tại Stage 3 chưa được phản ánh trong Novel Accuracy của bộ phân loại cuối cùng.
+
+Do đó, cần tiếp tục thực hiện các thí nghiệm đối chứng trên nhiều random seed, kiểm soát điều kiện khởi tạo và phân tích kết quả ở cấp độ từng mẫu để xác định rõ hơn ảnh hưởng của cơ chế covariance thích ứng.
+
+Ngoài ra, các kết quả được diễn giải trong giới hạn của giao thức thực nghiệm hiện tại, trong đó nhãn thật của các lớp novel vẫn được sử dụng tại bước căn chỉnh nhãn huấn luyện bằng Hungarian Matching.
+
+Việc hoàn thiện giao thức khám phá lớp mới không sử dụng nhãn novel trong quá trình huấn luyện và đánh giá phương pháp trên các bộ dữ liệu độc lập được xem là những hướng phát triển tiếp theo của nghiên cứu.

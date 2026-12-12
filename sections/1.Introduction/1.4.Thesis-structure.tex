@@ -1,0 +1,22 @@
+
+\section{Cấu trúc của báo cáo}
+
+Báo cáo đồ án được tổ chức thành bảy chương chính như sau:
+
+\begin{itemize}
+
+    \item \textbf{Chương 1 -- Giới thiệu:} Trình bày bối cảnh nghiên cứu, đặt vấn đề, động cơ thực hiện đề tài, mục tiêu và phạm vi nghiên cứu. Qua đó, xác định hướng tiếp cận nhằm cải thiện chất lượng phân cụm và hiệu quả khám phá lớp mới trong các hệ thống kiểm tra ngoại quan.
+
+    \item \textbf{Chương 2 -- Các công trình nghiên cứu liên quan:} Tổng quan các công trình nghiên cứu về Novel Category Discovery (NCD), Generalized Category Discovery (GCD), Continual Generalized Category Discovery (C-GCD) và phương pháp VB-CGCD. Đồng thời, khảo sát các nghiên cứu về Covariance Shrinkage và Regularized Gaussian Mixture Model, từ đó xác định cơ sở và khoảng trống nghiên cứu cho phương pháp đề xuất.
+
+    \item \textbf{Chương 3 -- Cơ sở lý thuyết và các phương pháp liên quan:} Trình bày các kiến thức nền tảng phục vụ nghiên cứu, bao gồm bài toán khám phá lớp mới trong môi trường học liên tục, phương pháp trích xuất và giảm chiều đặc trưng, mô hình hỗn hợp Gaussian (GMM), thuật toán Expectation--Maximization (EM), ma trận hiệp phương sai, kỹ thuật Covariance Shrinkage, cơ chế sinh nhãn giả và các chỉ số đánh giá thực nghiệm.
+
+    \item \textbf{Chương 4 -- Phương pháp đề xuất:} Trình bày kiến trúc tổng thể và quá trình xây dựng phương pháp Support-Adaptive Covariance Modeling for Gaussian Mixture Model (SACM-GMM). Chương này tập trung giải thích cơ sở hình thành công thức, phân tích các tính chất toán học, quy trình thuật toán, độ phức tạp tính toán và cơ chế tích hợp phương pháp đề xuất vào pipeline VB-CGCD.
+
+    \item \textbf{Chương 5 -- Quá trình thực nghiệm và cơ sở hình thành phương pháp đề xuất:} Trình bày quá trình khảo sát thực nghiệm từ phương pháp Baseline VB-CGCD đến việc hình thành SACM-GMM. Các nội dung bao gồm so sánh Full Covariance và Diagonal Covariance, kiểm chứng giả thuyết nghiên cứu, khảo sát tham số shrinkage, phân tích độ ổn định của covariance, lựa chọn tham số không giám sát, đánh giá chất lượng phân cụm, nhãn giả và độ nhạy với điều kiện khởi tạo.
+
+    \item \textbf{Chương 6 -- Thực nghiệm và kết quả:} Trình bày bộ dữ liệu, giao thức học tăng dần, cấu hình mô hình, các phương pháp đối chứng và chỉ số đánh giá. Chương này tập trung phân tích kết quả tích hợp SACM-GMM vào toàn bộ pipeline VB-CGCD, so sánh hiệu quả với Full-GMM qua các giai đoạn và nhiều random seed, đánh giá khả năng học lớp mới, mức độ quên kiến thức cơ sở, đồng thời thảo luận mối quan hệ giữa chất lượng phân cụm và hiệu quả phân loại end-to-end.
+
+    \item \textbf{Chương 7 -- Tổng kết và định hướng phát triển:} Tổng hợp các kết quả đạt được và những đóng góp chính của đồ án, phân tích các hạn chế về mặt lý thuyết, phương pháp và thực nghiệm. Trên cơ sở đó, đề xuất các hướng nghiên cứu tiếp theo nhằm hoàn thiện SACM-GMM, nâng cao hiệu quả học liên tục và mở rộng khả năng ứng dụng trong các hệ thống kiểm tra ngoại quan thực tế.
+
+\end{itemize}
